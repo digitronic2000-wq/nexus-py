@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#020617" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>NEXUS.PY LIVE | App Real Conectada a Supabase</title>
+
+    <!-- Fuentes Inter y Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Cliente Oficial de Supabase v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'Inter', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 24px -6px rgba(6, 182, 212, 0.5)',
+                        'neon-violet': '0 0 24px -6px rgba(139, 92, 246, 0.5)',
+                        'neon-emerald': '0 0 24px -6px rgba(16, 185, 129, 0.5)',
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 min-h-screen flex flex-col overflow-x-hidden pb-24 sm:pb-10">
+
+    <!-- Fondo ambiental futurista -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div class="absolute -top-32 -left-32 w-80 h-80 bg-cyan-500/15 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/3 -right-32 w-96 h-96 bg-violet-600/15 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 left-1/4 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- HEADER SUPERIOR COMPACTO ESTILO APP MÓVIL                 -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-xl bg-slate-950/80 border-b border-slate-800/80">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+            <!-- Marca + Indicador de Nube -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-violet-600 p-[1px] shadow-neon-cyan shrink-0">
+                    <div class="w-full h-full bg-slate-950 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-display font-bold text-lg tracking-wide text-white">NEXUS<span class="text-cyan-400">.</span>PY</span>
+                        <span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[9px] font-mono font-bold uppercase">LIVE</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 -mt-0.5">
+                        <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="cloudStatusText" class="text-[10px] text-slate-400 truncate">Conectando con Supabase...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navegación en Escritorio -->
+            <nav class="hidden sm:flex items-center gap-1 bg-slate-900/90 p-1 rounded-2xl border border-slate-800">
+                <button onclick="switchTab('catalog')" data-nav="catalog" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition">Catálogo</button>
+                <button onclick="switchTab('stores')" data-nav="stores" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition">Tiendas</button>
+                <button onclick="switchTab('seller')" data-nav="seller" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition">Vender</button>
+                <button onclick="switchTab('account')" data-nav="account" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition">Cuenta</button>
+                <button id="desktopOwnerNavBtn" onclick="switchTab('owner')" data-nav="owner" class="hidden nav-btn px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-300 transition">Dueño</button>
+            </nav>
+
+            <!-- Botón de Cuenta / Rol rápido -->
+            <button
+                onclick="switchTab('account')"
+                class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 transition active:scale-95 shrink-0"
+            >
+                <span id="headerUserDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                <span id="headerUserLabel" class="max-w-[90px] truncate">Ingresar</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- CONTENEDOR PRINCIPAL DE VISTAS                            -->
+    <!-- ========================================================= -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 pt-5 space-y-6">
+
+        <!-- ===================================================== -->
+        <!-- VISTA 1: CATÁLOGO REAL EN LA NUBE (public_catalog)    -->
+        <!-- ===================================================== -->
+        <section id="view-catalog" class="tab-view space-y-5">
+            <!-- Hero Compacto con Acción Rápida -->
+            <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900/95 to-indigo-950/90 border border-slate-800 p-5 sm:p-6 relative overflow-hidden">
+                <div class="absolute inset-0 opacity-15 pointer-events-none bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:20px_20px]"></div>
+                <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-[10px] font-mono font-bold uppercase">
+                            Base de Datos Real • Paraguay (Gs.)
+                        </span>
+                        <h1 class="font-display text-2xl sm:text-3xl font-bold text-white leading-tight">
+                            Tu Marketplace <span class="bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent">NEXUS.PY</span> en Vivo
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-300 max-w-xl">
+                            Los precios que ves aquí son calculados automáticamente por tu servidor Supabase sumando tu comisión privada.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 shrink-0">
+                        <button
+                            onclick="refreshAllData(true)"
+                            class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition active:scale-95"
+                        >
+                            ↻ Actualizar Nube
+                        </button>
+                        <button
+                            onclick="switchTab('seller')"
+                            class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 text-xs font-bold shadow-neon-cyan transition active:scale-95"
+                        >
+                            + Publicar Producto
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Buscador + Filtro de Categorías -->
+            <div class="space-y-3">
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+                        </svg>
+                    </div>
+                    <input
+                        id="catalogSearchInput"
+                        type="text"
+                        oninput="renderCatalog()"
+                        placeholder="Buscar productos o tiendas reales..."
+                        class="w-full bg-slate-900/90 border border-slate-800 rounded-2xl py-3 pl-10 pr-4 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400"
+                    />
+                </div>
+
+                <!-- Banner de tienda filtrada -->
+                <div id="activeStoreFilterBanner" class="hidden p-3.5 rounded-2xl bg-violet-500/15 border border-violet-500/40 flex items-center justify-between gap-3">
+                    <span id="activeStoreFilterText" class="text-xs font-semibold text-violet-200">Viendo tienda</span>
+                    <button onclick="clearStoreFilter()" class="px-3 py-1 rounded-lg bg-slate-900 text-xs font-bold text-cyan-300 hover:bg-slate-800">Ver todas</button>
+                </div>
+
+                <!-- Chips de categorías -->
+                <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+            </div>
+
+            <!-- Grid del Catálogo Real -->
+            <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+            <!-- Estado Vacío del Catálogo -->
+            <div id="catalogEmptyState" class="hidden rounded-3xl bg-slate-900/70 border border-slate-800 p-8 text-center space-y-4">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400">
+                    <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="font-display text-lg font-bold text-white">Tu catálogo en la nube está listo para estrenarse</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+                        Inicia sesión en <strong>Cuenta</strong>, crea tu primera tienda en <strong>Vender</strong> y sube tu primer producto con foto real.
+                    </p>
+                </div>
+                <button
+                    onclick="switchTab(appState.user ? 'seller' : 'account')"
+                    class="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 text-white font-bold text-xs sm:text-sm shadow-neon-cyan transition active:scale-95"
+                >
+                    Crear mi primera tienda y producto →
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- VISTA 2: TIENDAS REALES EN SUPABASE (stores)          -->
+        <!-- ===================================================== -->
+        <section id="view-stores" class="tab-view hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <span class="text-[11px] font-mono uppercase tracking-wider text-violet-400">Directorio Real</span>
+                    <h2 class="font-display text-2xl font-bold text-white">Tiendas en NEXUS.PY</h2>
+                </div>
+                <button
+                    onclick="switchTab('seller')"
+                    class="px-4 py-2.5 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-500/40 text-violet-200 text-xs font-bold transition"
+                >
+                    + Abrir Tienda
+                </button>
+            </div>
+
+            <div id="storesListGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+            <div id="storesEmptyState" class="hidden rounded-3xl bg-slate-900/70 border border-slate-800 p-8 text-center space-y-3">
+                <p class="text-sm font-semibold text-white">Todavía no hay tiendas registradas en tu base de datos.</p>
+                <p class="text-xs text-slate-400">¡Sé el primero! Inicia sesión y crea tu tienda piloto en la pestaña Vender.</p>
+                <button onclick="switchTab(appState.user ? 'seller' : 'account')" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition">
+                    Registrar Primera Tienda
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- VISTA 3: PORTAL DE VENDEDORES (CREAR TIENDA + FOTO)   -->
+        <!-- ===================================================== -->
+        <section id="view-seller" class="tab-view hidden space-y-5">
+            <!-- Aviso si no ha iniciado sesión -->
+            <div id="sellerNeedsAuth" class="rounded-3xl bg-slate-900/80 border border-violet-500/35 p-6 text-center space-y-4">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-violet-500/15 text-violet-400 flex items-center justify-center">
+                    <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="font-display text-xl font-bold text-white">Inicia sesión para gestionar tu tienda</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-md mx-auto">
+                        Gracias a la seguridad blindada (RLS) de tu Supabase, solo usuarios autenticados pueden crear tiendas y subir fotos a tu nube.
+                    </p>
+                </div>
+                <button onclick="switchTab('account')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 text-white font-bold text-sm shadow-neon-violet transition active:scale-95">
+                    Ir a Iniciar Sesión
+                </button>
+            </div>
+
+            <!-- Contenido para usuario autenticado -->
+            <div id="sellerAuthenticatedArea" class="hidden space-y-5">
+                <!-- Sub-navegación de Vendedor -->
+                <div class="flex gap-2 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800">
+                    <button id="sellerSubBtnPublish" onclick="switchSellerSubTab('publish')" class="flex-1 py-2.5 rounded-xl text-xs font-bold transition">
+                        + Publicar Producto
+                    </button>
+                    <button id="sellerSubBtnMyStore" onclick="switchSellerSubTab('store')" class="flex-1 py-2.5 rounded-xl text-xs font-bold transition">
+                        Mis Tiendas
+                    </button>
+                    <button id="sellerSubBtnMyProducts" onclick="switchSellerSubTab('products')" class="flex-1 py-2.5 rounded-xl text-xs font-bold transition">
+                        Mis Artículos
+                    </button>
+                </div>
+
+                <!-- SUB-VISTA A: CREAR TIENDA REAL EN SUPABASE -->
+                <div id="sellerSub-store" class="hidden space-y-4">
+                    <form id="createStoreForm" onsubmit="handleCreateStore(event)" class="rounded-3xl bg-slate-900/90 border border-slate-800 p-5 space-y-4">
+                        <div>
+                            <h3 class="font-display text-lg font-bold text-white">Registrar Nueva Tienda en Supabase</h3>
+                            <p class="text-xs text-slate-400">Se guarda en tu tabla real <span class="font-mono text-cyan-300">public.stores</span>.</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Nombre de la Tienda *</label>
+                                <input id="storeNameInput" type="text" required placeholder="Ej: TechZone San Lorenzo" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Ciudad (Paraguay) *</label>
+                                <input id="storeCityInput" type="text" required value="San Lorenzo" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Rubro Principal *</label>
+                                <select id="storeSpecialtyInput" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                                    <option value="Electrónica">Electrónica</option>
+                                    <option value="Moda">Moda</option>
+                                    <option value="Hogar">Hogar</option>
+                                    <option value="Gaming">Gaming</option>
+                                    <option value="Salud">Salud</option>
+                                    <option value="Accesorios">Accesorios</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">WhatsApp *</label>
+                                <input id="storeWhatsappInput" type="tel" required placeholder="+595 981 000 000" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Alias SIPAP (Para recibir pagos liberados) *</label>
+                                <input id="storeAliasInput" type="text" required placeholder="Ej: mitienda@ueno.py o RUC / Celular" class="w-full bg-slate-950 border border-emerald-500/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Desc
