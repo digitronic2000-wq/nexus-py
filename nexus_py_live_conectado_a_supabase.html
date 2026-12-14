@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#020617" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>NEXUS.PY LIVE | App Real Conectada a Supabase</title>
+
+    <!-- Fuentes Inter y Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Cliente Oficial de Supabase v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'Inter', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 24px -6px rgba(6, 182, 212, 0.5)',
+                        'neon-violet': '0 0 24px -6px rgba(139, 92, 246, 0.5)',
+                        'neon-emerald': '0 0 24px -6px rgba(16, 185, 129, 0.5)',
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 min-h-screen flex flex-col overflow-x-hidden pb-24 sm:pb-10">
+
+    <!-- Fondo ambiental futurista -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div class="absolute -top-32 -left-32 w-80 h-80 bg-cyan-500/15 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/3 -right-32 w-96 h-96 bg-violet-600/15 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 left-1/4 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- HEADER SUPERIOR COMPACTO ESTILO APP MÓVIL                 -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-xl bg-slate-950/80 border-b border-slate-800/80">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+            <!-- Marca + Indicador de Nube -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-violet-600 p-[1px] shadow-neon-cyan shrink-0">
+                    <div class="w-full h-full bg-slate-950 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-display font-bold text-lg tracking-wide text-white">NEXUS<span class="text-cyan-400">.</span>PY</span>
+                        <span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[9px] font-mono font-bold uppercase">LIVE</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 -mt-0.5">
+                        <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="cloudStatusText" class="text-[10px] text-slate-400 truncate">Conectando con Supabase...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navegación en Escritorio -->
+            <nav class="hidden sm:flex items-center gap-1 bg-slate-900/90 p-1 rounded-2xl border border-slate-800">
+                <button onclick="switchTab('catalog')" data-nav="catalog" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition">Catálogo</button>
+                <button onclick="switchTab('stores')" data-nav="stores" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition">Tiendas</button>
+                <button onclick="switchTab('seller')" data-nav="seller" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition">Vender</button>
+                <button onclick="switchTab('account')" data-nav="account" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition">Cuenta</button>
+                <button id="desktopOwnerNavBtn" onclick="switchTab('owner')" data-nav="owner" class="hidden nav-btn px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-300 transition">Dueño</button>
+            </nav>
+
+            <!-- Botón de Cuenta / Rol rápido -->
+            <button
+                onclick="switchTab('account')"
+                class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 transition active:scale-95 shrink-0"
+            >
+                <span id="headerUserDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                <span id="headerUserLabel" class="max-w-[90px] truncate">Ingresar</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- CONTENEDOR PRINCIPAL DE VISTAS                            -->
+    <!-- ========================================================= -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 pt-5 space-y-6">
+
+        <!-- ===================================================== -->
+        <!-- VISTA 1: CATÁLOGO REAL EN LA NUBE (public_catalog)    -->
+        <!-- ===================================================== -->
+        <section id="view-catalog" class="tab-view space-y-5">
+            <!-- Hero Compacto con Acción Rápida -->
+            <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900/95 to-indigo-950/90 border border-slate-800 p-5 sm:p-6 relative overflow-hidden">
+                <div class="absolute inset-0 opacity-15 pointer-events-none bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:20px_20px]"></div>
+                <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-[10px] font-mono font-bold uppercase">
+                            Base de Datos Real • Paraguay (Gs.)
+                        </span>
+                        <h1 class="font-display text-2xl sm:text-3xl font-bold text-white leading-tight">
+                            Tu Marketplace <span class="bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent">NEXUS.PY</span> en Vivo
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-300 max-w-xl">
+                            Los precios que ves aquí son calculados automáticamente por tu servidor Supabase sumando tu comisión privada.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 shrink-0">
+                        <button
+                            onclick="refreshAllData(true)"
+                            class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition active:scale-95"
+                        >
+                            ↻ Actualizar Nube
+                        </button>
+                        <button
+                            onclick="switchTab('seller')"
+                            class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 text-xs font-bold shadow-neon-cyan transition active:scale-95"
+                        >
+                            + Publicar Producto
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Buscador + Filtro de Categorías -->
+            <div class="space-y-3">
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+                        </svg>
+                    </div>
+                    <input
+                        id="catalogSearchInput"
+                        type="text"
+                        oninput="renderCatalog()"
+                        placeholder="Buscar productos o tiendas reales..."
+                        class="w-full bg-slate-900/90 border border-slate-800 rounded-2xl py-3 pl-10 pr-4 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400"
+                    />
+                </div>
+
+                <!-- Banner de tienda filtrada -->
+                <div id="activeStoreFilterBanner" class="hidden p-3.5 rounded-2xl bg-violet-500/15 border border-violet-500/40 flex items-center justify-between gap-3">
+                    <span id="activeStoreFilterText" class="text-xs font-semibold text-violet-200">Viendo tienda</span>
+                    <button onclick="clearStoreFilter()" class="px-3 py-1 rounded-lg bg-slate-900 text-xs font-bold text-cyan-300 hover:bg-slate-800">Ver todas</button>
+                </div>
+
+                <!-- Chips de categorías -->
+                <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+            </div>
+
+            <!-- Grid del Catálogo Real -->
+            <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+            <!-- Estado Vacío del Catálogo -->
+            <div id="catalogEmptyState" class="hidden rounded-3xl bg-slate-900/70 border border-slate-800 p-8 text-center space-y-4">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400">
+                    <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="font-display text-lg font-bold text-white">Tu catálogo en la nube está listo para estrenarse</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+                        Inicia sesión en <strong>Cuenta</strong>, crea tu primera tienda en <strong>Vender</strong> y sube tu primer producto con foto real.
+                    </p>
+                </div>
+                <button
+                    onclick="switchTab(appState.user ? 'seller' : 'account')"
+                    class="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 text-white font-bold text-xs sm:text-sm shadow-neon-cyan transition active:scale-95"
+                >
+                    Crear mi primera tienda y producto →
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- VISTA 2: TIENDAS REALES EN SUPABASE (stores)          -->
+        <!-- ===================================================== -->
+        <section id="view-stores" class="tab-view hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <span class="text-[11px] font-mono uppercase tracking-wider text-violet-400">Directorio Real</span>
+                    <h2 class="font-display text-2xl font-bold text-white">Tiendas en NEXUS.PY</h2>
+                </div>
+                <button
+                    onclick="switchTab('seller')"
+                    class="px-4 py-2.5 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-500/40 text-violet-200 text-xs font-bold transition"
+                >
+                    + Abrir Tienda
+                </button>
+            </div>
+
+            <div id="storesListGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+            <div id="storesEmptyState" class="hidden rounded-3xl bg-slate-900/70 border border-slate-800 p-8 text-center space-y-3">
+                <p class="text-sm font-semibold text-white">Todavía no hay tiendas registradas en tu base de datos.</p>
+                <p class="text-xs text-slate-400">¡Sé el primero! Inicia sesión y crea tu tienda piloto en la pestaña Vender.</p>
+                <button onclick="switchTab(appState.user ? 'seller' : 'account')" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition">
+                    Registrar Primera Tienda
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- VISTA 3: PORTAL DE VENDEDORES (CREAR TIENDA + FOTO)   -->
+        <!-- ===================================================== -->
+        <section id="view-seller" class="tab-view hidden space-y-5">
+            <!-- Aviso si no ha iniciado sesión -->
+            <div id="sellerNeedsAuth" class="rounded-3xl bg-slate-900/80 border border-violet-500/35 p-6 text-center space-y-4">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-violet-500/15 text-violet-400 flex items-center justify-center">
+                    <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="font-display text-xl font-bold text-white">Inicia sesión para gestionar tu tienda</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-md mx-auto">
+                        Gracias a la seguridad blindada (RLS) de tu Supabase, solo usuarios autenticados pueden crear tiendas y subir fotos a tu nube.
+                    </p>
+                </div>
+                <button onclick="switchTab('account')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 text-white font-bold text-sm shadow-neon-violet transition active:scale-95">
+                    Ir a Iniciar Sesión
+                </button>
+            </div>
+
+            <!-- Contenido para usuario autenticado -->
+            <div id="sellerAuthenticatedArea" class="hidden space-y-5">
+                <!-- Sub-navegación de Vendedor -->
+                <div class="flex gap-2 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800">
+                    <button id="sellerSubBtnPublish" onclick="switchSellerSubTab('publish')" class="flex-1 py-2.5 rounded-xl text-xs font-bold transition">
+                        + Publicar Producto
+                    </button>
+                    <button id="sellerSubBtnMyStore" onclick="switchSellerSubTab('store')" class="flex-1 py-2.5 rounded-xl text-xs font-bold transition">
+                        Mis Tiendas
+                    </button>
+                    <button id="sellerSubBtnMyProducts" onclick="switchSellerSubTab('products')" class="flex-1 py-2.5 rounded-xl text-xs font-bold transition">
+                        Mis Artículos
+                    </button>
+                </div>
+
+                <!-- SUB-VISTA A: CREAR TIENDA REAL EN SUPABASE -->
+                <div id="sellerSub-store" class="hidden space-y-4">
+                    <form id="createStoreForm" onsubmit="handleCreateStore(event)" class="rounded-3xl bg-slate-900/90 border border-slate-800 p-5 space-y-4">
+                        <div>
+                            <h3 class="font-display text-lg font-bold text-white">Registrar Nueva Tienda en Supabase</h3>
+                            <p class="text-xs text-slate-400">Se guarda en tu tabla real <span class="font-mono text-cyan-300">public.stores</span>.</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Nombre de la Tienda *</label>
+                                <input id="storeNameInput" type="text" required placeholder="Ej: TechZone San Lorenzo" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Ciudad (Paraguay) *</label>
+                                <input id="storeCityInput" type="text" required value="San Lorenzo" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Rubro Principal *</label>
+                                <select id="storeSpecialtyInput" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                                    <option value="Electrónica">Electrónica</option>
+                                    <option value="Moda">Moda</option>
+                                    <option value="Hogar">Hogar</option>
+                                    <option value="Gaming">Gaming</option>
+                                    <option value="Salud">Salud</option>
+                                    <option value="Accesorios">Accesorios</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">WhatsApp *</label>
+                                <input id="storeWhatsappInput" type="tel" required placeholder="+595 981 000 000" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Alias SIPAP (Para recibir pagos liberados) *</label>
+                                <input id="storeAliasInput" type="text" required placeholder="Ej: mitienda@ueno.py o RUC / Celular" class="w-full bg-slate-950 border border-emerald-500/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Descripción *</label>
+                                <textarea id="storeDescInput" rows="2" required placeholder="Qué ofrece esta tienda..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400"></textarea>
+                            </div>
+                        </div>
+                        <button id="createStoreSubmitBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-violet-500 to-cyan-500 hover:brightness-110 text-white font-bold text-sm shadow-neon-violet transition active:scale-95">
+                            Guardar Tienda en la Nube
+                        </button>
+                    </form>
+
+                    <!-- Lista de tiendas propias -->
+                    <div class="space-y-2.5">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Tus tiendas creadas</h4>
+                        <div id="myOwnedStoresList" class="space-y-2.5"></div>
+                    </div>
+                </div>
+
+                <!-- SUB-VISTA B: PUBLICAR PRODUCTO REAL CON FOTO EN STORAGE + IA -->
+                <div id="sellerSub-publish" class="space-y-4">
+                    <!-- Aviso si todavía no creó una tienda -->
+                    <div id="noStoreWarning" class="hidden rounded-3xl bg-amber-500/10 border border-amber-500/35 p-5 text-center space-y-3">
+                        <p class="text-sm font-bold text-amber-200">Primero crea tu tienda para poder publicar productos</p>
+                        <p class="text-xs text-slate-300">Cada producto pertenece a una tienda oficial dentro de NEXUS.PY.</p>
+                        <button onclick="switchSellerSubTab('store')" class="px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs transition active:scale-95">
+                            Crear Mi Tienda Ahora →
+                        </button>
+                    </div>
+
+                    <form id="publishProductForm" onsubmit="handlePublishProduct(event)" class="hidden rounded-3xl bg-slate-900/90 border border-slate-800 p-5 space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-display text-lg font-bold text-white">Publicar Producto Real</h3>
+                                <p class="text-xs text-slate-400">Foto guardada en <span class="font-mono text-cyan-300">product-images</span> + cálculo automático</p>
+                            </div>
+                        </div>
+
+                        <!-- Selector de tienda propia -->
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Publicar en la Tienda *</label>
+                            <select id="prodStoreSelect" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400"></select>
+                        </div>
+
+                        <!-- Bloque Foto Real + Asistente IA -->
+                        <div class="p-4 rounded-2xl bg-gradient-to-br from-cyan-950/40 via-slate-950 to-violet-950/40 border border-cyan-500/35 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <p class="text-xs font-bold text-white">Foto del Producto (Cámara o Galería)</p>
+                                <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 text-[10px] font-mono font-bold">Storage + IA</span>
+                            </div>
+
+                            <input id="liveCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleLivePhotoPicked(event)" />
+                            <input id="liveGalleryInput" type="file" accept="image/*" class="hidden" onchange="handleLivePhotoPicked(event)" />
+
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" onclick="document.getElementById('liveCameraInput').click()" class="py-2.5 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-200 text-xs font-bold transition active:scale-95">
+                                    📷 Sacar Foto
+                                </button>
+                                <button type="button" onclick="document.getElementById('liveGalleryInput').click()" class="py-2.5 px-3 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/40 text-violet-200 text-xs font-bold transition active:scale-95">
+                                    🖼️ Galería
+                                </button>
+                            </div>
+
+                            <!-- Vista previa de foto seleccionada -->
+                            <div id="livePhotoPreviewWrap" class="hidden space-y-2.5">
+                                <div class="relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 h-48">
+                                    <img id="livePhotoPreviewImg" src="" alt="Vista previa" class="w-full h-full object-contain" />
+                                    <div id="liveAiSpinner" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center gap-2 text-center p-4">
+                                        <div class="w-8 h-8 rounded-full border-2 border-cyan-400/30 border-t-cyan-400 animate-spin"></div>
+                                        <p class="text-xs font-semibold text-cyan-300">Analizando foto con IA...</p>
+                                    </div>
+                                    <button type="button" onclick="clearLivePhoto()" class="absolute top-2 right-2 p-1.5 rounded-lg bg-slate-950/80 text-slate-200 hover:bg-rose-500">
+                                        ✕
+                                    </button>
+                                </div>
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span id="livePhotoStatus" class="text-[11px] text-emerald-300 font-medium">Foto lista para subir a Supabase</span>
+                                    <button type="button" onclick="runLiveAIPhotoDescribe()" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-[11px] font-bold transition">
+                                        ✨ Describir con IA
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Nombre del Producto *</label>
+                                <input id="prodNameInput" type="text" required placeholder="Ej: Auriculares Bluetooth Pro" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Categoría *</label>
+                                <select id="prodCategoryInput" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                                    <option value="Electrónica">Electrónica</option>
+                                    <option value="Moda">Moda</option>
+                                    <option value="Hogar">Hogar</option>
+                                    <option value="Gaming">Gaming</option>
+                                    <option value="Salud">Salud</option>
+                                    <option value="Accesorios">Accesorios</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Tu Precio Base a Recibir (Gs.) *</label>
+                                <input id="prodBasePriceInput" type="number" min="1000" step="1000" required oninput="updateLivePricePreview()" placeholder="Ej: 200000" class="w-full bg-slate-950 border border-cyan-500/50 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Stock *</label>
+                                <input id="prodStockInput" type="number" min="1" value="10" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Etiqueta</label>
+                                <input id="prodBadgeInput" type="text" value="Nuevo" placeholder="Ej: Nuevo, Oferta" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Descripción *</label>
+                                <textarea id="prodDescInput" rows="3" required placeholder="Detalles del producto..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Resumen de precio -->
+                        <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-1.5 text-xs">
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Tu cobro neto garantizado:</span>
+                                <span id="livePreviewBase" class="font-bold text-emerald-300">Gs. 0</span>
+                            </div>
+                            <div id="livePreviewFinalRow" class="flex justify-between pt-1.5 border-t border-slate-800">
+                                <span class="text-white font-semibold">Precio final al público:</span>
+                                <span id="livePreviewFinal" class="font-display font-bold text-cyan-400 text-sm">Calculado en servidor</span>
+                            </div>
+                        </div>
+
+                        <button id="publishProductBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-500 to-violet-600 hover:brightness-110 text-white font-bold text-sm shadow-neon-cyan transition active:scale-95">
+                            Publicar Producto en la Nube
+                        </button>
+                    </form>
+                </div>
+
+                <!-- SUB-VISTA C: MIS PRODUCTOS PUBLICADOS -->
+                <div id="sellerSub-products" class="hidden space-y-3">
+                    <h3 class="font-display text-lg font-bold text-white">Tus Productos en Supabase</h3>
+                    <div id="myProductsList" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- VISTA 4: CUENTA REAL (AUTH DE SUPABASE)               -->
+        <!-- ===================================================== -->
+        <section id="view-account" class="tab-view hidden max-w-md mx-auto space-y-5">
+            <!-- Formulario Login / Registro cuando NO hay sesión -->
+            <div id="authGuestCard" class="rounded-3xl bg-slate-900/90 border border-slate-800 p-6 space-y-5 shadow-2xl">
+                <div class="text-center space-y-1">
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-cyan-400">Supabase Auth Seguro</span>
+                    <h2 id="authFormTitle" class="font-display text-2xl font-bold text-white">Iniciar Sesión</h2>
+                    <p class="text-xs text-slate-400">Ingresa con el correo y contraseña que creaste en Supabase.</p>
+                </div>
+
+                <div class="flex gap-2 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                    <button type="button" id="authModeLoginBtn" onclick="setAuthMode('login')" class="flex-1 py-2 rounded-lg text-xs font-bold transition">Iniciar Sesión</button>
+                    <button type="button" id="authModeSignupBtn" onclick="setAuthMode('signup')" class="flex-1 py-2 rounded-lg text-xs font-bold transition">Crear Cuenta</button>
+                </div>
+
+                <form id="supabaseAuthForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                    <div id="signupNameGroup" class="hidden">
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Nombre Completo *</label>
+                        <input id="authFullName" type="text" placeholder="Ej: Carlos Méndez" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-400" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Correo Electrónico *</label>
+                        <input id="authEmail" type="email" required placeholder="tu@correo.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-400" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Contraseña *</label>
+                        <input id="authPassword" type="password" required minlength="6" placeholder="••••••••" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-400" />
+                    </div>
+                    <button id="authSubmitBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-bold text-sm shadow-neon-cyan transition active:scale-95">
+                        Entrar a NEXUS.PY
+                    </button>
+                </form>
+            </div>
+
+            <!-- Perfil del Usuario Conectado -->
+            <div id="authProfileCard" class="hidden rounded-3xl bg-slate-900/90 border border-slate-800 p-6 space-y-5 shadow-2xl">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500 to-violet-600 flex items-center justify-center font-display font-bold text-xl text-white">
+                        <span id="profileInitials">NX</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <h3 id="profileNameDisplay" class="font-display font-bold text-lg text-white truncate">Usuario</h3>
+                            <span id="profileRoleBadge" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase">buyer</span>
+                        </div>
+                        <p id="profileEmailDisplay" class="text-xs text-slate-400 truncate">correo@ejemplo.com</p>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2 text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Servidor conectado:</span>
+                        <span class="text-emerald-400 font-semibold">São Paulo (Supabase)</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Permiso en base de datos:</span>
+                        <span id="profileRoleDesc" class="text-white font-semibold">Cliente / Comprador</span>
+                    </div>
+                </div>
+
+                <!-- Botón directo al Panel Dueño si role === 'owner' -->
+                <button
+                    id="goToOwnerFromProfileBtn"
+                    onclick="switchTab('owner')"
+                    class="hidden w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-bold text-sm shadow-neon-emerald transition active:scale-95"
+                >
+                    👑 Abrir Mi Panel de Dueño (Super-Admin)
+                </button>
+
+                <button
+                    onclick="handleSignOut()"
+                    class="w-full py-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-bold text-xs transition active:scale-95"
+                >
+                    Cerrar Sesión
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- VISTA 5: PANEL EXCLUSIVO DEL DUEÑO (SOLO role='owner')-->
+        <!-- ===================================================== -->
+        <section id="view-owner" class="tab-view hidden space-y-5">
+            <div class="rounded-3xl bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/50 border border-emerald-500/45 p-5 sm:p-6 shadow-neon-emerald">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[10px] font-mono uppercase tracking-widest text-emerald-400">Verificado por Supabase RLS • role = 'owner'</span>
+                        <h2 class="font-display text-2xl font-bold text-white">Panel Exclusivo del Dueño</h2>
+                        <p class="text-xs text-slate-300 mt-0.5">Solo tu cuenta puede leer y modificar <span class="font-mono text-emerald-300">platform_settings</span>.</p>
+                    </div>
+                    <button onclick="loadOwnerPanelData()" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition">
+                        ↻ Sincronizar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Control Real de Comisión y Alias Custodia -->
+            <form onsubmit="handleSavePlatformSettings(event)" class="rounded-3xl bg-slate-900/90 border border-emerald-500/35 p-5 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-display font-bold text-base text-white">Comisión Automática en el Servidor</h3>
+                        <p class="text-xs text-slate-400">Al guardar, <span class="font-mono text-cyan-300">public_catalog</span> recalcula todos los precios automáticamente.</p>
+                    </div>
+                    <span id="ownerCommissionBadge" class="font-display text-3xl font-bold text-emerald-400">8%</span>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <input
+                        id="ownerCommissionSlider"
+                        type="range"
+                        min="1"
+                        max="30"
+                        step="0.5"
+                        value="8"
+                        oninput="syncOwnerCommissionUI(this.value)"
+                        class="flex-1 accent-emerald-400 cursor-pointer"
+                    />
+                    <input
+                        id="ownerCommissionInput"
+                        type="number"
+                        min="0"
+                        max="50"
+                        step="0.5"
+                        value="8"
+                        oninput="syncOwnerCommissionUI(this.value)"
+                        class="w-20 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-center font-bold text-sm text-white focus:outline-none focus:border-emerald-400"
+                    />
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Alias SIPAP Oficial de Custodia (NEXUS.PY)</label>
+                    <input
+                        id="ownerEscrowAliasInput"
+                        type="text"
+                        required
+                        class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono text-cyan-300 focus:outline-none focus:border-emerald-400"
+                    />
+                </div>
+
+                <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer">
+                    <input id="ownerHidePctCheckbox" type="checkbox" class="w-4 h-4 accent-emerald-400 rounded" />
+                    <span>Mantener el % oculto para los vendedores en el portal</span>
+                </label>
+
+                <button id="saveSettingsBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 text-slate-950 font-bold text-sm shadow-neon-emerald transition active:scale-95">
+                    Guardar Configuración en Supabase
+                </button>
+            </form>
+
+            <!-- Control de Todas las Tiendas -->
+            <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-5 space-y-3">
+                <h3 class="font-display font-bold text-base text-white">Control de Tiendas Registradas</h3>
+                <div id="ownerStoresList" class="space-y-2.5"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODAL VISTA RÁPIDA DE PRODUCTO REAL                       -->
+    <!-- ========================================================= -->
+    <div id="liveProductModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="closeLiveProductModal()" class="absolute inset-0 bg-slate-950/85 backdrop-blur-sm"></div>
+        <div class="relative z-10 w-full max-w-lg rounded-3xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden max-h-[88vh] flex flex-col">
+            <button onclick="closeLiveProductModal()" class="absolute top-3.5 right-3.5 z-20 p-2 rounded-xl bg-slate-950/80 text-slate-200 hover:bg-slate-800">✕</button>
+            <div id="liveProductModalBody" class="overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- BARRA DE NAVEGACIÓN INFERIOR (ESTILO APP ANDROID REAL)    -->
+    <!-- ========================================================= -->
+    <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800/90 px-2 py-2">
+        <div class="flex items-center justify-around max-w-md mx-auto">
+            <button onclick="switchTab('catalog')" data-mobnav="catalog" class="mob-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-semibold transition">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                <span>Catálogo</span>
+            </button>
+            <button onclick="switchTab('stores')" data-mobnav="stores" class="mob-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-semibold transition">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h18l-1.5 11.5A2 2 0 0117.5 20h-11a2 2 0 01-2-1.5L3 7zm4 0V5a5 5 0 0110 0v2"/></svg>
+                <span>Tiendas</span>
+            </button>
+            <button onclick="switchTab('seller')" data-mobnav="seller" class="mob-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-semibold transition">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                <span>Vender</span>
+            </button>
+            <button onclick="switchTab('account')" data-mobnav="account" class="mob-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-semibold transition">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                <span>Cuenta</span>
+            </button>
+            <button id="mobileOwnerNavBtn" onclick="switchTab('owner')" data-mobnav="owner" class="hidden mob-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-bold text-emerald-400 transition">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                <span>Dueño</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Contenedor de Toasts -->
+    <div id="toastStack" class="fixed top-20 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- ========================================================= -->
+    <!-- LÓGICA DE CONEXIÓN EN VIVO CON SUPABASE                   -->
+    <!-- ========================================================= -->
+    <script>
+        /**
+         * 1. CREDENCIALES PÚBLICAS DE TU PROYECTO SUPABASE (nexus-py)
+         * Nota: La Publishable Key es segura para usarse en la app gracias
+         * a las políticas de seguridad (RLS) que ya activamos en tu servidor.
+         */
+        const SUPABASE_URL = 'https://nizkmbbxtpaexuzcoafo.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_CwRr1U1_kPBrtOBogL6HUA_kJgSq3w6';
+
+        // Se inicializa de forma segura en bootLiveApp para que la interfaz nunca se trabe
+        let db = null;
+
+        const CATEGORIES = ['Todos', 'Electrónica', 'Moda', 'Hogar', 'Gaming', 'Salud', 'Accesorios'];
+
+        /**
+         * 2. ESTADO REACTIVO DE LA APLICACIÓN EN VIVO
+         */
+        const appState = {
+            activeTab: 'catalog',
+            sellerSubTab: 'publish',
+            authMode: 'login',
+            user: null,
+            profile: null,
+            platformSettings: null, // Solo se carga si profile.role === 'owner'
+            catalog: [],
+            stores: [],
+            ownedStores: [],
+            myProducts: [],
+            activeCategory: 'Todos',
+            activeStoreFilterId: null,
+            pendingPhotoBlob: null,
+            pendingPhotoBase64: '',
+            pendingSpecs: []
+        };
+
+        /**
+         * 3. UTILIDADES Y FORMATO GUARANÍES (PY)
+         */
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatGs(value) {
+            return 'Gs. ' + Math.round(Number(value) || 0).toLocaleString('es-PY');
+        }
+
+        function showToast(msg, type = 'info') {
+            const stack = document.getElementById('toastStack');
+            if (!stack) return;
+            const colors = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-100',
+                info: 'bg-slate-900/95 border-cyan-500/50 text-cyan-100'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-md text-xs font-medium transition-all duration-300 opacity-0 -translate-y-2 ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            stack.appendChild(el);
+            requestAnimationFrame(() => el.classList.remove('opacity-0', '-translate-y-2'));
+            setTimeout(() => {
+                el.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => el.remove(), 300);
+            }, 3500);
+        }
+
+        function setCloudStatus(ok, text) {
+            const dot = document.getElementById('cloudStatusDot');
+            const label = document.getElementById('cloudStatusText');
+            if (!dot || !label) return;
+            dot.className = ok
+                ? 'w-2 h-2 rounded-full bg-emerald-400'
+                : 'w-2 h-2 rounded-full bg-rose-500';
+            label.textContent = text;
+        }
+
+        /**
+         * 4. NAVEGACIÓN ENTRE PESTAÑAS
+         */
+        function switchTab(tabName) {
+            if (tabName === 'owner' && appState.profile?.role !== 'owner') {
+                showToast('Acceso reservado exclusivamente para el Dueño.', 'error');
+                return;
+            }
+
+            appState.activeTab = tabName;
+            document.querySelectorAll('.tab-view').forEach(sec => sec.classList.add('hidden'));
+            const activeSec = document.getElementById(`view-${tabName}`);
+            if (activeSec) activeSec.classList.remove('hidden');
+
+            // Estilos botones escritorio
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isCurrent = btn.dataset.nav === tabName;
+                if (btn.dataset.nav === 'owner') {
+                    btn.className = `${appState.profile?.role === 'owner' ? '' : 'hidden '}nav-btn px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+                        isCurrent ? 'bg-emerald-500 text-slate-950' : 'text-emerald-300 hover:bg-emerald-500/15'
+                    }`;
+                } else {
+                    btn.className = `nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+                        isCurrent ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-300 hover:text-white'
+                    }`;
+                }
+            });
+
+            // Estilos barra inferior móvil
+            document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+                const isCurrent = btn.dataset.mobnav === tabName;
+                if (btn.dataset.mobnav === 'owner') {
+                    btn.className = `${appState.profile?.role === 'owner' ? '' : 'hidden '}mob-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-bold transition ${
+                        isCurrent ? 'text-emerald-300 bg-emerald-500/15' : 'text-emerald-500/80'
+                    }`;
+                } else {
+                    btn.className = `mob-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-semibold transition ${
+                        isCurrent ? 'text-cyan-300 bg-cyan-500/15' : 'text-slate-400'
+                    }`;
+                }
+            });
+
+            if (tabName === 'seller') renderSellerArea();
+            if (tabName === 'owner') loadOwnerPanelData();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchSellerSubTab(subTab) {
+            appState.sellerSubTab = subTab;
+            ['publish', 'store', 'products'].forEach(key => {
+                document.getElementById(`sellerSub-${key}`).classList.toggle('hidden', key !== subTab);
+            });
+
+            const activeCls = 'flex-1 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-violet-500 to-cyan-500 text-white shadow transition';
+            const idleCls = 'flex-1 py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition';
+
+            document.getElementById('sellerSubBtnPublish').className = subTab === 'publish' ? activeCls : idleCls;
+            document.getElementById('sellerSubBtnMyStore').className = subTab === 'store' ? activeCls : idleCls;
+            document.getElementById('sellerSubBtnMyProducts').className = subTab === 'products' ? activeCls : idleCls;
+
+            if (subTab === 'products') loadMyProducts();
+        }
+
+        /**
+         * 5. AUTENTICACIÓN REAL CON SUPABASE AUTH
+         */
+        function setAuthMode(mode) {
+            appState.authMode = mode;
+            const isSignup = mode === 'signup';
+            document.getElementById('authFormTitle').textContent = isSignup ? 'Crear Cuenta en NEXUS.PY' : 'Iniciar Sesión';
+            document.getElementById('authSubmitBtn').textContent = isSignup ? 'Registrarme Gratis' : 'Entrar a NEXUS.PY';
+            document.getElementById('signupNameGroup').classList.toggle('hidden', !isSignup);
+            document.getElementById('authFullName').required = isSignup;
+
+            document.getElementById('authModeLoginBtn').className = !isSignup
+                ? 'flex-1 py-2 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition'
+                : 'flex-1 py-2 rounded-lg text-xs font-bold text-slate-400 transition';
+            document.getElementById('authModeSignupBtn').className = isSignup
+                ? 'flex-1 py-2 rounded-lg text-xs font-bold bg-violet-500 text-white transition'
+                : 'flex-1 py-2 rounded-lg text-xs font-bold text-slate-400 transition';
+        }
+
+        async function handleAuthSubmit(event) {
+            event.preventDefault();
+            if (!db) {
+                showToast('Sin conexión con Supabase. Recarga la página e intenta de nuevo.', 'error');
+                return;
+            }
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+            const fullName = document.getElementById('authFullName').value.trim();
+            const btn = document.getElementById('authSubmitBtn');
+
+            btn.disabled = true;
+            btn.textContent = 'Conectando...';
+
+            try {
+                if (appState.authMode === 'signup') {
+                    const { data, error } = await db.auth.signUp({
+                        email,
+                        password,
+                        options: { data: { full_name: fullName || email.split('@')[0] } }
+                    });
+                    if (error) throw error;
+                    showToast('¡Cuenta creada! Si Supabase pide confirmar correo, revisa tu bandeja.', 'success');
+                } else {
+                    const { data, error } = await db.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    showToast('¡Sesión iniciada en tu servidor NEXUS.PY!', 'success');
+                }
+
+                await syncUserSession();
+                await refreshAllData(false);
+            } catch (err) {
+                showToast(err.message || 'No se pudo autenticar. Verifica correo y contraseña.', 'error');
+            } finally {
+                btn.disabled = false;
+                setAuthMode(appState.authMode);
+            }
+        }
+
+        async function handleSignOut() {
+            try {
+                await db.auth.signOut();
+                appState.user = null;
+                appState.profile = null;
+                appState.platformSettings = null;
+                appState.ownedStores = [];
+                appState.myProducts = [];
+                updateAuthUI();
+                switchTab('catalog');
+                showToast('Sesión cerrada correctamente.', 'info');
+            } catch (err) {
+                showToast('Error al cerrar sesión.', 'error');
+            }
+        }
+
+        async function syncUserSession() {
+            if (!db) {
+                updateAuthUI();
+                return;
+            }
+            try {
+                const { data: { session } } = await db.auth.getSession();
+                appState.user = session?.user || null;
+
+                if (appState.user) {
+                    const { data: profile } = await db
+                        .from('profiles')
+                        .select('*')
+                        .eq('id', appState.user.id)
+                        .maybeSingle();
+
+                    appState.profile = profile || {
+                        id: appState.user.id,
+                        full_name: appState.user.email.split('@')[0],
+                        role: 'buyer'
+                    };
+
+                    if (appState.profile.role === 'owner') {
+                        const { data: settings } = await db
+                            .from('platform_settings')
+                            .select('*')
+                            .eq('id', 1)
+                            .maybeSingle();
+                        appState.platformSettings = settings || null;
+                    } else {
+                        appState.platformSettings = null;
+                    }
+                } else {
+                    appState.profile = null;
+                    appState.platformSettings = null;
+                }
+            } catch (err) {
+                console.warn('Error verificando sesión:', err);
+            }
+
+            updateAuthUI();
+        }
+
+        function updateAuthUI() {
+            const isLogged = Boolean(appState.user);
+            const isOwner = appState.profile?.role === 'owner';
+
+            document.getElementById('authGuestCard').classList.toggle('hidden', isLogged);
+            document.getElementById('authProfileCard').classList.toggle('hidden', !isLogged);
+
+            // Mostrar/Ocultar accesos exclusivos de DUEÑO
+            document.getElementById('desktopOwnerNavBtn').classList.toggle('hidden', !isOwner);
+            document.getElementById('mobileOwnerNavBtn').classList.toggle('hidden', !isOwner);
+            document.getElementById('goToOwnerFromProfileBtn').classList.toggle('hidden', !isOwner);
+
+            const dot = document.getElementById('headerUserDot');
+            const label = document.getElementById('headerUserLabel');
+
+            if (isLogged) {
+                const name = appState.profile?.full_name || appState.user.email.split('@')[0];
+                const role = appState.profile?.role || 'buyer';
+                dot.className = isOwner
+                    ? 'w-2 h-2 rounded-full bg-emerald-400'
+                    : 'w-2 h-2 rounded-full bg-cyan-400';
+                label.textContent = isOwner ? 'Dueño' : name;
+
+                document.getElementById('profileInitials').textContent = name.slice(0, 2).toUpperCase();
+                document.getElementById('profileNameDisplay').textContent = name;
+                document.getElementById('profileEmailDisplay').textContent = appState.user.email;
+
+                const badge = document.getElementById('profileRoleBadge');
+                badge.textContent = role;
+                badge.className = isOwner
+                    ? 'px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-500/20 border border-emerald-500/40 text-emerald-300'
+                    : 'px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-cyan-500/20 border border-cyan-500/40 text-cyan-300';
+
+                document.getElementById('profileRoleDesc').textContent = isOwner
+                    ? 'Dueño / Super-Administrador (Acceso Total)'
+                    : 'Usuario Registrado (Puede comprar y crear tiendas)';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+                label.textContent = 'Ingresar';
+            }
+
+            renderSellerArea();
+            updateLivePricePreview();
+        }
+
+        /**
+         * 6. CARGA DE DATOS REALES DESDE SUPABASE (CATÁLOGO Y TIENDAS)
+         */
+        async function refreshAllData(notify = false) {
+            if (!db) {
+                setCloudStatus(false, 'Librería Supabase no cargada');
+                renderCategoryChips();
+                renderCatalog();
+                return;
+            }
+            try {
+                const [catalogRes, storesRes] = await Promise.all([
+                    db.from('public_catalog').select('*').order('created_at', { ascending: false }),
+                    db.from('stores').select('*').order('created_at', { ascending: false })
+                ]);
+
+                if (catalogRes.error) throw catalogRes.error;
+                if (storesRes.error) throw storesRes.error;
+
+                appState.catalog = catalogRes.data || [];
+                appState.stores = storesRes.data || [];
+
+                if (appState.user) {
+                    appState.ownedStores = appState.stores.filter(s => s.owner_id === appState.user.id);
+                } else {
+                    appState.ownedStores = [];
+                }
+
+                setCloudStatus(true, `Conectado • ${appState.catalog.length} prod.`);
+                renderCategoryChips();
+                renderCatalog();
+                renderStoresList();
+                renderSellerArea();
+
+                if (notify) showToast('Datos sincronizados con tu nube Supabase.', 'success');
+            } catch (err) {
+                console.error(err);
+                setCloudStatus(false, 'Error de conexión');
+                showToast('No se pudieron cargar datos: ' + (err.message || 'Verifica tu conexión'), 'error');
+            }
+        }
+
+        function renderCategoryChips() {
+            const box = document.getElementById('categoryChips');
+            if (!box) return;
+            box.innerHTML = CATEGORIES.map(cat => {
+                const active = appState.activeCategory === cat;
+                return `
+                    <button
+                        onclick="selectCategory('${cat}')"
+                        class="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition active:scale-95 ${
+                            active
+                                ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-bold shadow-neon-cyan'
+                                : 'bg-slate-900 border border-slate-800 text-slate-300 hover:text-white'
+                        }"
+                    >
+                        ${escapeHtml(cat)}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(cat) {
+            appState.activeCategory = cat;
+            renderCategoryChips();
+            renderCatalog();
+        }
+
+        function filterByStore(storeId, storeName) {
+            appState.activeStoreFilterId = storeId;
+            document.getElementById('activeStoreFilterBanner').classList.remove('hidden');
+            document.getElementById('activeStoreFilterText').textContent = `Vitrina oficial: ${storeName}`;
+            switchTab('catalog');
+            renderCatalog();
+        }
+
+        function clearStoreFilter() {
+            appState.activeStoreFilterId = null;
+            document.getElementById('activeStoreFilterBanner').classList.add('hidden');
+            renderCatalog();
+        }
+
+        function renderCatalog() {
+            const grid = document.getElementById('catalogGrid');
+            const empty = document.getElementById('catalogEmptyState');
+            const query = (document.getElementById('catalogSearchInput')?.value || '').trim().toLowerCase();
+
+            let items = [...appState.catalog];
+            if (appState.activeCategory !== 'Todos') {
+                items = items.filter(p => p.category === appState.activeCategory);
+            }
+            if (appState.activeStoreFilterId) {
+                items = items.filter(p => p.store_id === appState.activeStoreFilterId);
+            }
+            if (query) {
+                items = items.filter(p =>
+                    (p.name || '').toLowerCase().includes(query) ||
+                    (p.store_name || '').toLowerCase().includes(query) ||
+                    (p.description || '').toLowerCase().includes(query)
+                );
+            }
+
+            if (items.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            grid.innerHTML = items.map(p => {
+                const fallbackImg = `https://placehold.co/600x450/0f172a/38bdf8?text=${encodeURIComponent((p.name || 'NEXUS').slice(0, 16))}`;
+                const imgSrc = p.image_url || fallbackImg;
+                return `
+                    <article
+                        onclick="openLiveProductModal('${p.id}')"
+                        class="group cursor-pointer rounded-3xl bg-slate-900/85 border border-slate-800 hover:border-cyan-500/55 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 shadow-xl"
+                    >
+                        <div>
+                            <div class="relative h-52 bg-slate-950 overflow-hidden">
+                                <img
+                                    src="${escapeHtml(imgSrc)}"
+                                    alt="${escapeHtml(p.name)}"
+                                    onerror="this.onerror=null; this.src='${fallbackImg}';"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                />
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent"></div>
+                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-cyan-400/35 text-cyan-300 text-[10px] font-bold uppercase">
+                                    ${escapeHtml(p.badge || 'Nuevo')}
+                                </span>
+                                <span class="absolute bottom-3 left-3 px-2.5 py-0.5 rounded-full bg-slate-950/75 text-slate-200 text-[10px] font-semibold">
+                                    ${escapeHtml(p.category)}
+                                </span>
+                            </div>
+                            <div class="p-4 space-y-1.5">
+                                <p class="text-[11px] font-semibold text-violet-300 truncate">${escapeHtml(p.store_name)} • ${escapeHtml(p.store_city)}</p>
+                                <h3 class="font-display font-bold text-base text-white line-clamp-2 group-hover:text-cyan-300 transition">${escapeHtml(p.name)}</h3>
+                                <p class="text-xs text-slate-400 line-clamp-2">${escapeHtml(p.description)}</p>
+                            </div>
+                        </div>
+                        <div class="px-4 pb-4 pt-2.5 border-t border-slate-800/70 flex items-center justify-between">
+                            <div>
+                                <span class="font-display font-bold text-lg text-cyan-400">${formatGs(p.final_price_gs)}</span>
+                                <span class="block text-[10px] text-slate-500">Stock: ${p.stock}</span>
+                            </div>
+                            <span class="px-3 py-2 rounded-xl bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 text-xs font-bold">Ver →</span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function openLiveProductModal(productId) {
+            const p = appState.catalog.find(item => item.id === productId);
+            if (!p) return;
+            const fallbackImg = `https://placehold.co/600x450/0f172a/38bdf8?text=${encodeURIComponent((p.name || 'NEXUS').slice(0, 16))}`;
+            const specs = Array.isArray(p.specs) ? p.specs : [];
+
+            document.getElementById('liveProductModalBody').innerHTML = `
+                <div class="h-64 bg-slate-950">
+                    <img src="${escapeHtml(p.image_url || fallbackImg)}" onerror="this.onerror=null; this.src='${fallbackImg}';" class="w-full h-full object-contain" />
+                </div>
+                <div class="p-5 space-y-3.5">
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 text-[11px] font-bold">${escapeHtml(p.category)}</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-violet-500/15 text-violet-300 text-[11px] font-semibold">${escapeHtml(p.store_name)} (${escapeHtml(p.store_city)})</span>
+                    </div>
+                    <h2 class="font-display text-2xl font-bold text-white">${escapeHtml(p.name)}</h2>
+                    <p class="text-sm text-slate-300 leading-relaxed">${escapeHtml(p.description)}</p>
+                    ${specs.length > 0 ? `
+                        <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
+                            <p class="text-[10px] font-bold uppercase text-slate-400">Especificaciones</p>
+                            <ul class="space-y-1 text-xs text-slate-200">
+                                ${specs.map(s => `<li>• ${escapeHtml(s)}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                    <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+                        <div>
+                            <span class="block text-[10px] text-slate-400">Precio final calculado en servidor</span>
+                            <span class="font-display text-2xl font-bold text-cyan-400">${formatGs(p.final_price_gs)}</span>
+                        </div>
+                        <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-bold">Stock: ${p.stock}</span>
+                    </div>
+                </div>
+            `;
+            document.getElementById('liveProductModal').classList.remove('hidden');
+        }
+
+        function closeLiveProductModal() {
+            document.getElementById('liveProductModal').classList.add('hidden');
+        }
+
+        function renderStoresList() {
+            const grid = document.getElementById('storesListGrid');
+            const empty = document.getElementById('storesEmptyState');
+            const activeStores = appState.stores.filter(s => s.is_active !== false);
+
+            if (activeStores.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            grid.innerHTML = activeStores.map(s => {
+                const count = appState.catalog.filter(p => p.store_id === s.id).length;
+                return `
+                    <div onclick="filterByStore('${s.id}', '${escapeHtml(s.name).replace(/'/g, "\\'")}')" class="cursor-pointer rounded-3xl bg-slate-900/85 border border-slate-800 hover:border-violet-500/55 p-5 space-y-3 transition hover:-translate-y-0.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <h3 class="font-display font-bold text-base text-white">${escapeHtml(s.name)}</h3>
+                                    ${s.is_verified ? '<span class="px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[9px] font-bold">✓ Verificada</span>' : ''}
+                                </div>
+                                <p class="text-xs text-slate-400">${escapeHtml(s.city)} • ${escapeHtml(s.specialty)}</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-semibold text-cyan-300">${count} prod.</span>
+                        </div>
+                        <p class="text-xs text-slate-300 line-clamp-2">${escapeHtml(s.description || 'Tienda oficial en NEXUS.PY')}</p>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px]">
+                            <span class="text-slate-400">WhatsApp: ${escapeHtml(s.whatsapp)}</span>
+                            <span class="text-violet-300 font-bold">Ver vitrina →</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * 7. PORTAL DE VENDEDORES: CREAR TIENDA, SUBIR FOTO A STORAGE Y PUBLICAR
+         */
+        function renderSellerArea() {
+            const isLogged = Boolean(appState.user);
+            document.getElementById('sellerNeedsAuth').classList.toggle('hidden', isLogged);
+            document.getElementById('sellerAuthenticatedArea').classList.toggle('hidden', !isLogged);
+            if (!isLogged) return;
+
+            const hasStores = appState.ownedStores.length > 0;
+            document.getElementById('noStoreWarning').classList.toggle('hidden', hasStores);
+            document.getElementById('publishProductForm').classList.toggle('hidden', !hasStores);
+
+            // Llenar selector de tienda propia
+            const select = document.getElementById('prodStoreSelect');
+            if (select) {
+                select.innerHTML = appState.ownedStores.map(s =>
+                    `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(s.city)})</option>`
+                ).join('');
+            }
+
+            // Lista de tiendas propias
+            const ownedList = document.getElementById('myOwnedStoresList');
+            if (ownedList) {
+                if (!hasStores) {
+                    ownedList.innerHTML = '<p class="text-xs text-slate-500">Aún no registraste ninguna tienda.</p>';
+                } else {
+                    ownedList.innerHTML = appState.ownedStores.map(s => `
+                        <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
+                            <div>
+                                <p class="text-sm font-bold text-white">${escapeHtml(s.name)}</p>
+                                <p class="text-[11px] text-slate-400">${escapeHtml(s.city)} • Alias: <span class="font-mono text-emerald-300">${escapeHtml(s.payout_alias_sipap)}</span></p>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${s.is_active ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">
+                                ${s.is_active ? 'Activa' : 'Pausada'}
+                            </span>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+
+        async function handleCreateStore(event) {
+            event.preventDefault();
+            if (!appState.user) return;
+            const btn = document.getElementById('createStoreSubmitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Guardando en Supabase...';
+
+            try {
+                const payload = {
+                    owner_id: appState.user.id,
+                    name: document.getElementById('storeNameInput').value.trim(),
+                    city: document.getElementById('storeCityInput').value.trim(),
+                    specialty: document.getElementById('storeSpecialtyInput').value,
+                    whatsapp: document.getElementById('storeWhatsappInput').value.trim(),
+                    payout_alias_sipap: document.getElementById('storeAliasInput').value.trim(),
+                    description: document.getElementById('storeDescInput').value.trim(),
+                    is_active: true
+                };
+
+                const { error } = await db.from('stores').insert([payload]);
+                if (error) throw error;
+
+                document.getElementById('createStoreForm').reset();
+                await refreshAllData(false);
+                switchSellerSubTab('publish');
+                showToast(`¡Tienda "${payload.name}" guardada en tu base de datos!`, 'success');
+            } catch (err) {
+                showToast('Error al crear tienda: ' + (err.message || ''), 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Guardar Tienda en la Nube';
+            }
+        }
+
+        // Compresión de foto desde celular Android para subida rápida a Supabase Storage
+        function compressFileForStorage(file, maxDim = 900, quality = 0.82) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+
+                        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        const base64 = dataUrl.split(',')[1];
+                        canvas.toBlob(blob => {
+                            resolve({ blob, dataUrl, base64 });
+                        }, 'image/jpeg', quality);
+                    };
+                    img.onerror = () => reject(new Error('Imagen no válida'));
+                    img.src = e.target.result;
+                };
+                reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleLivePhotoPicked(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+                const compressed = await compressFileForStorage(file);
+                appState.pendingPhotoBlob = compressed.blob;
+                appState.pendingPhotoBase64 = compressed.base64;
+
+                document.getElementById('livePhotoPreviewImg').src = compressed.dataUrl;
+                document.getElementById('livePhotoPreviewWrap').classList.remove('hidden');
+                document.getElementById('livePhotoStatus').textContent = 'Foto lista. Se subirá a Supabase Storage al publicar.';
+                showToast('Foto cargada. Toca "Describir con IA" o completa los campos.', 'success');
+            } catch (err) {
+                showToast('No se pudo procesar la foto.', 'error');
+            } finally {
+                event.target.value = '';
+            }
+        }
+
+        function clearLivePhoto() {
+            appState.pendingPhotoBlob = null;
+            appState.pendingPhotoBase64 = '';
+            appState.pendingSpecs = [];
+            document.getElementById('livePhotoPreviewImg').src = '';
+            document.getElementById('livePhotoPreviewWrap').classList.add('hidden');
+        }
+
+        async function runLiveAIPhotoDescribe() {
+            if (!appState.pendingPhotoBase64) {
+                showToast('Primero selecciona o saca una foto.', 'info');
+                return;
+            }
+            const spinner = document.getElementById('liveAiSpinner');
+            const status = document.getElementById('livePhotoStatus');
+            spinner.classList.remove('hidden');
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{
+                        role: 'user',
+                        parts: [
+                            { text: 'Analiza esta foto de producto para el marketplace NEXUS.PY en Paraguay y devuelve estrictamente JSON con: name (máx 55 chars), category (Electrónica, Moda, Hogar, Gaming, Salud o Accesorios), badge (1-2 palabras), description (2 frases vendedoras en español), specs (array de 3 características cortas).' },
+                            { inlineData: { mimeType: 'image/jpeg', data: appState.pendingPhotoBase64 } }
+                        ]
+                    }],
+                    generationConfig: {
+                        responseMimeType: 'application/json',
+                        responseSchema: {
+                            type: 'OBJECT',
+                            properties: {
+                                name: { type: 'STRING' },
+                                category: { type: 'STRING', enum: ['Electrónica', 'Moda', 'Hogar', 'Gaming', 'Salud', 'Accesorios'] },
+                                badge: { type: 'STRING' },
+                                description: { type: 'STRING' },
+                                specs: { type: 'ARRAY', items: { type: 'STRING' } }
+                            },
+                            required: ['name', 'category', 'badge', 'description', 'specs']
+                        }
+                    }
+                };
+
+                const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('Servicio IA no disponible');
+                const json = await res.json();
+                const parsed = JSON.parse(json.candidates[0].content.parts[0].text);
+
+                if (parsed.name) document.getElementById('prodNameInput').value = parsed.name;
+                if (parsed.category) document.getElementById('prodCategoryInput').value = parsed.category;
+                if (parsed.badge) document.getElementById('prodBadgeInput').value = parsed.badge;
+                if (parsed.description) document.getElementById('prodDescInput').value = parsed.description;
+                appState.pendingSpecs = Array.isArray(parsed.specs) ? parsed.specs : [];
+
+                status.textContent = '✨ ¡Ficha redactada por IA! Ingresa tu precio en Gs.';
+                showToast('IA completó la descripción del producto.', 'success');
+            } catch (err) {
+                status.textContent = 'Foto lista (puedes escribir el nombre y descripción manualmente).';
+                showToast('No se pudo conectar la IA automática aquí; escribe los datos manualmente.', 'info');
+            } finally {
+                spinner.classList.add('hidden');
+            }
+        }
+
+        function updateLivePricePreview() {
+            const baseVal = Math.max(0, Math.round(Number(document.getElementById('prodBasePriceInput')?.value) || 0));
+            document.getElementById('livePreviewBase').textContent = formatGs(baseVal);
+
+            const finalEl = document.getElementById('livePreviewFinal');
+            if (appState.platformSettings && typeof appState.platformSettings.commission_rate === 'number') {
+                const rate = Number(appState.platformSettings.commission_rate);
+                const finalPrice = Math.round(baseVal * (1 + rate / 100));
+                finalEl.textContent = `${formatGs(finalPrice)} (+${rate}% servidor)`;
+            } else {
+                finalEl.textContent = baseVal > 0 ? 'Calculado automáticamente al publicar' : 'Gs. 0';
+            }
+        }
+
+        async function handlePublishProduct(event) {
+            event.preventDefault();
+            if (!appState.user) return;
+
+            const btn = document.getElementById('publishProductBtn');
+            btn.disabled = true;
+            btn.textContent = 'Subiendo a tu nube...';
+
+            try {
+                let uploadedImageUrl = null;
+
+                // 1. Si hay foto, la subimos realmente al bucket 'product-images' de Supabase Storage
+                if (appState.pendingPhotoBlob) {
+                    const filePath = `${appState.user.id}/${Date.now()}_${Math.floor(Math.random() * 1000)}.jpg`;
+                    const { error: uploadErr } = await db.storage
+                        .from('product-images')
+                        .upload(filePath, appState.pendingPhotoBlob, {
+                            contentType: 'image/jpeg',
+                            upsert: false
+                        });
+                    if (uploadErr) throw uploadErr;
+
+                    const { data: pubData } = db.storage.from('product-images').getPublicUrl(filePath);
+                    uploadedImageUrl = pubData?.publicUrl || null;
+                }
+
+                // 2. Insertamos el producto en public.products
+                const payload = {
+                    store_id: document.getElementById('prodStoreSelect').value,
+                    name: document.getElementById('prodNameInput').value.trim(),
+                    category: document.getElementById('prodCategoryInput').value,
+                    base_price_gs: Math.round(Number(document.getElementById('prodBasePriceInput').value) || 0),
+                    stock: parseInt(document.getElementById('prodStockInput').value, 10) || 1,
+                    badge: document.getElementById('prodBadgeInput').value.trim() || 'Nuevo',
+                    description: document.getElementById('prodDescInput').value.trim(),
+                    specs: appState.pendingSpecs.length > 0 ? appState.pendingSpecs : ['Compra Protegida NEXUS.PY', 'Envío en Paraguay'],
+                    image_url: uploadedImageUrl,
+                    is_active: true
+                };
+
+                const { error: insertErr } = await db.from('products').insert([payload]);
+                if (insertErr) throw insertErr;
+
+                document.getElementById('publishProductForm').reset();
+                clearLivePhoto();
+                updateLivePricePreview();
+                await refreshAllData(false);
+                switchTab('catalog');
+                showToast(`¡"${payload.name}" publicado en vivo en Supabase!`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Error al publicar: ' + (err.message || ''), 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Publicar Producto en la Nube';
+            }
+        }
+
+        async function loadMyProducts() {
+            const list = document.getElementById('myProductsList');
+            if (!list || appState.ownedStores.length === 0) {
+                if (list) list.innerHTML = '<p class="text-xs text-slate-400">Primero crea una tienda y publica artículos.</p>';
+                return;
+            }
+            const storeIds = appState.ownedStores.map(s => s.id);
+            const { data, error } = await db
+                .from('products')
+                .select('*')
+                .in('store_id', storeIds)
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                list.innerHTML = '<p class="text-xs text-rose-400">Error cargando tus artículos.</p>';
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                list.innerHTML = '<p class="text-xs text-slate-400">Todavía no publicaste artículos.</p>';
+                return;
+            }
+
+            list.innerHTML = data.map(p => `
+                <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-white truncate">${escapeHtml(p.name)}</p>
+                        <p class="text-[11px] text-slate-400">Tu cobro base: <span class="text-emerald-300 font-semibold">${formatGs(p.base_price_gs)}</span> • Stock: ${p.stock}</p>
+                    </div>
+                    <button onclick="deleteMyProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/35 text-rose-300 text-xs font-bold shrink-0">
+                        Eliminar
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        async function deleteMyProduct(productId) {
+            const { error } = await db.from('products').delete().eq('id', productId);
+            if (error) {
+                showToast('Error al eliminar: ' + error.message, 'error');
+                return;
+            }
+            showToast('Producto eliminado de la nube.', 'info');
+            await refreshAllData(false);
+            loadMyProducts();
+        }
+
+        /**
+         * 8. PANEL EXCLUSIVO DEL DUEÑO (SOLO SI role === 'owner')
+         */
+        function syncOwnerCommissionUI(val) {
+            const num = Math.max(0, Math.min(50, parseFloat(val) || 0));
+            document.getElementById('ownerCommissionSlider').value = Math.min(30, num);
+            document.getElementById('ownerCommissionInput').value = num;
+            document.getElementById('ownerCommissionBadge').textContent = `${num}%`;
+        }
+
+        async function loadOwnerPanelData() {
+            if (appState.profile?.role !== 'owner') return;
+
+            try {
+                const [settingsRes, storesRes] = await Promise.all([
+                    db.from('platform_settings').select('*').eq('id', 1).single(),
+                    db.from('stores').select('*').order('created_at', { ascending: false })
+                ]);
+
+                if (settingsRes.data) {
+                    appState.platformSettings = settingsRes.data;
+                    syncOwnerCommissionUI(settingsRes.data.commission_rate);
+                    document.getElementById('ownerEscrowAliasInput').value = settingsRes.data.escrow_alias_sipap || '';
+                    document.getElementById('ownerHidePctCheckbox').checked = Boolean(settingsRes.data.hide_commission_from_sellers);
+                }
+
+                const stores = storesRes.data || [];
+                const container = document.getElementById('ownerStoresList');
+                if (stores.length === 0) {
+                    container.innerHTML = '<p class="text-xs text-slate-400">Aún no hay tiendas registradas.</p>';
+                } else {
+                    container.innerHTML = stores.map(s => `
+                        <div class="p-3.5 rounded-2xl bg-slate-950 border ${s.is_active ? 'border-slate-800' : 'border-amber-500/35'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-sm text-white">${escapeHtml(s.name)}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${s.is_active ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">${s.is_active ? 'Activa' : 'Pausada'}</span>
+                                    ${s.is_verified ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-300">Verificada</span>' : ''}
+                                </div>
+                                <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(s.city)} • Alias SIPAP: <span class="font-mono text-cyan-300">${escapeHtml(s.payout_alias_sipap)}</span></p>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button onclick="ownerToggleStoreField('${s.id}', 'is_verified', ${!s.is_verified})" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-200 text-[11px] font-bold transition">
+                                    ${s.is_verified ? 'Quitar ✓' : 'Verificar ✓'}
+                                </button>
+                                <button onclick="ownerToggleStoreField('${s.id}', 'is_active', ${!s.is_active})" class="px-3 py-1.5 rounded-lg border text-[11px] font-bold transition ${s.is_active ? 'bg-amber-500/15 border-amber-500/40 text-amber-300' : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'}">
+                                    ${s.is_active ? 'Pausar' : 'Activar'}
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (err) {
+                showToast('Error sincronizando panel de Dueño.', 'error');
+            }
+        }
+
+        async function handleSavePlatformSettings(event) {
+            event.preventDefault();
+            if (appState.profile?.role !== 'owner') return;
+
+            const btn = document.getElementById('saveSettingsBtn');
+            btn.disabled = true;
+            btn.textContent = 'Guardando en Supabase...';
+
+            try {
+                const newRate = parseFloat(document.getElementById('ownerCommissionInput').value);
+                const newAlias = document.getElementById('ownerEscrowAliasInput').value.trim();
+                const hidePct = document.getElementById('ownerHidePctCheckbox').checked;
+
+                const { error } = await db
+                    .from('platform_settings')
+                    .update({
+                        commission_rate: newRate,
+                        escrow_alias_sipap: newAlias,
+                        hide_commission_from_sellers: hidePct,
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq('id', 1);
+
+                if (error) throw error;
+
+                appState.platformSettings = {
+                    ...(appState.platformSettings || {}),
+                    commission_rate: newRate,
+                    escrow_alias_sipap: newAlias,
+                    hide_commission_from_sellers: hidePct
+                };
+
+                await refreshAllData(false);
+                updateLivePricePreview();
+                showToast(`¡Comisión actualizada a ${newRate}% en tu servidor! Catálogo recalculado.`, 'success');
+            } catch (err) {
+                showToast('Error al guardar: ' + (err.message || ''), 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Guardar Configuración en Supabase';
+            }
+        }
+
+        async function ownerToggleStoreField(storeId, field, nextVal) {
+            if (appState.profile?.role !== 'owner') return;
+            const { error } = await db
+                .from('stores')
+                .update({ [field]: nextVal })
+                .eq('id', storeId);
+
+            if (error) {
+                showToast('No se pudo actualizar la tienda: ' + error.message, 'error');
+                return;
+            }
+            showToast('Estado de tienda actualizado en la nube.', 'success');
+            await refreshAllData(false);
+            await loadOwnerPanelData();
+        }
+
+        /**
+         * 9. ARRANQUE DE LA APLICACIÓN EN VIVO
+         */
+        function initSupabaseClient() {
+            try {
+                if (window.supabase && typeof window.supabase.createClient === 'function') {
+                    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+                    return true;
+                }
+                setCloudStatus(false, 'Error cargando Supabase');
+                return false;
+            } catch (err) {
+                console.error('Error inicializando Supabase:', err);
+                setCloudStatus(false, 'Error de conexión');
+                return false;
+            }
+        }
+
+        async function bootLiveApp() {
+            setAuthMode('login');
+            switchTab('catalog');
+            switchSellerSubTab('publish');
+            renderCategoryChips();
+
+            if (initSupabaseClient()) {
+                await syncUserSession();
+                await refreshAllData(false);
+            } else {
+                renderCatalog();
+                showToast('No se pudo cargar la librería de Supabase. Verifica tu internet y recarga.', 'error');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', bootLiveApp);
+    </script>
+</body>
+</html>
+<!-- FIN_NEXUS_PY -->
