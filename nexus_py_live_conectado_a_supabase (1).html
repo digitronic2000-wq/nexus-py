@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#020617"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<title>NEXUS.PY LIVE</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col pb-24 sm:pb-8 antialiased">
+<header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-xl border-b border-slate-800">
+<div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-violet-600 flex items-center justify-center font-bold text-slate-950 shrink-0">⚡</div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-bold text-base tracking-wide">NEXUS<span class="text-cyan-400">.</span>PY</span>
+<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold">LIVE</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span id="cDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+<span id="cTxt" class="text-[10px] text-slate-400 truncate">Conectando...</span>
+</div>
+</div>
+</div>
+<nav class="hidden sm:flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs">
+<button onclick="tab('catalog')" data-n="catalog" class="nb px-3 py-1.5 rounded-lg font-semibold">Catálogo</button>
+<button onclick="tab('stores')" data-n="stores" class="nb px-3 py-1.5 rounded-lg font-semibold">Tiendas</button>
+<button onclick="tab('seller')" data-n="seller" class="nb px-3 py-1.5 rounded-lg font-semibold">Vender</button>
+<button onclick="tab('account')" data-n="account" class="nb px-3 py-1.5 rounded-lg font-semibold">Cuenta</button>
+<button id="dOwnBtn" onclick="tab('owner')" data-n="owner" class="hidden nb px-3 py-1.5 rounded-lg font-bold text-emerald-300">Dueño</button>
+</nav>
+<button onclick="tab('account')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold shrink-0">
+<span id="uDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+<span id="uLbl" class="max-w-[85px] truncate">Ingresar</span>
+</button>
+</div>
+</header>
+
+<main class="flex-1 w-full max-w-5xl mx-auto px-4 pt-5 space-y-5">
+<section id="v-catalog" class="tv space-y-4">
+<div class="rounded-3xl bg-gradient-to-br from-slate-900 to-indigo-950 border border-slate-800 p-5 space-y-3">
+<span class="inline-block px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 text-[10px] font-bold uppercase">Paraguay (Gs.) • Nube Real</span>
+<h1 class="text-2xl font-bold leading-tight">Marketplace <span class="text-cyan-400">NEXUS.PY</span> en Vivo</h1>
+<p class="text-xs text-slate-300">Precios finales calculados automáticamente por tu servidor Supabase con tu comisión privada.</p>
+<div class="flex flex-wrap gap-2 pt-1">
+<button onclick="loadAll(true)" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold">↻ Actualizar</button>
+<button onclick="tab('seller')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 text-xs font-bold">+ Publicar Producto</button>
+</div>
+</div>
+<input id="qIn" oninput="drawCat()" placeholder="Buscar productos o tiendas..." class="w-full bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-cyan-400"/>
+<div id="sfBar" class="hidden p-3 rounded-2xl bg-violet-500/15 border border-violet-500/40 flex items-center justify-between text-xs">
+<span id="sfTxt" class="font-semibold text-violet-200"></span>
+<button onclick="clrStore()" class="px-2.5 py-1 rounded-lg bg-slate-900 text-cyan-300 font-bold">Ver todas</button>
+</div>
+<div id="catBar" class="flex gap-2 overflow-x-auto pb-1"></div>
+<div id="catGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+<div id="catEmpty" class="hidden rounded-3xl bg-slate-900 border border-slate-800 p-7 text-center space-y-3">
+<p class="font-bold text-base">Tu catálogo en la nube está listo</p>
+<p class="text-xs text-slate-400">Inicia sesión en Cuenta, crea tu primera tienda en Vender y sube tu primer producto con foto real.</p>
+<button onclick="tab(S.user?'seller':'account')" class="px-5 py-2.5 rounded-xl bg-cyan-500 text-slate-950 text-xs font-bold">Comenzar →</button>
+</div>
+</section>
+
+<section id="v-stores" class="tv hidden space-y-4">
+<div class="flex items-center justify-between">
+<h2 class="text-xl font-bold">Tiendas Oficiales</h2>
+<button onclick="tab('seller')" class="px-3.5 py-2 rounded-xl bg-violet-500/20 border border-violet-500/40 text-violet-200 text-xs font-bold">+ Abrir Tienda</button>
+</div>
+<div id="stGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+<div id="stEmpty" class="hidden rounded-3xl bg-slate-900 border border-slate-800 p-7 text-center space-y-3">
+<p class="text-sm font-semibold">Aún no hay tiendas registradas.</p>
+<button onclick="tab(S.user?'seller':'account')" class="px-4 py-2 rounded-xl bg-violet-600 text-xs font-bold">Crear Primera Tienda</button>
+</div>
+</section>
+
+<section id="v-seller" class="tv hidden space-y-4">
+<div id="selLock" class="rounded-3xl bg-slate-900 border border-violet-500/40 p-6 text-center space-y-3">
+<h2 class="text-lg font-bold">Inicia sesión para vender</h2>
+<p class="text-xs text-slate-400">Solo usuarios registrados pueden crear tiendas y subir fotos a Supabase.</p>
+<button onclick="tab('account')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 text-xs font-bold">Ir a Cuenta</button>
+</div>
+<div id="selApp" class="hidden space-y-4">
+<div class="flex gap-1.5 bg-slate-900 p-1 rounded-2xl border border-slate-800 text-xs">
+<button id="sbPub" onclick="sTab('pub')" class="flex-1 py-2 rounded-xl font-bold">+ Publicar</button>
+<button id="sbSto" onclick="sTab('sto')" class="flex-1 py-2 rounded-xl font-bold">Mis Tiendas</button>
+<button id="sbPrd" onclick="sTab('prd')" class="flex-1 py-2 rounded-xl font-bold">Mis Artículos</button>
+</div>
+
+<div id="sub-sto" class="hidden space-y-4">
+<form id="fStore" onsubmit="mkStore(event)" class="rounded-3xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+<h3 class="font-bold text-base">Registrar Tienda en Supabase</h3>
+<input id="sName" required placeholder="Nombre de la Tienda *" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm"/>
+<div class="grid grid-cols-2 gap-3">
+<input id="sCity" required value="San Lorenzo" placeholder="Ciudad *" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm"/>
+<select id="sSpec" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
+<option>Electrónica</option><option>Moda</option><option>Hogar</option><option>Gaming</option><option>Salud</option><option>Accesorios</option>
+</select>
+</div>
+<input id="sWsp" required placeholder="WhatsApp (+595 981...)*" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm"/>
+<input id="sAlias" required placeholder="Alias SIPAP para cobros *" class="w-full bg-slate-950 border border-emerald-500/40 rounded-xl px-3.5 py-2.5 text-sm"/>
+<textarea id="sDesc" required rows="2" placeholder="Descripción de tu tienda *" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm"></textarea>
+<button id="bMkSt" class="w-full py-3 rounded-2xl bg-gradient-to-r from-violet-500 to-cyan-500 font-bold text-sm">Guardar Tienda</button>
+</form>
+<div id="myStList" class="space-y-2"></div>
+</div>
+
+<div id="sub-pub" class="space-y-4">
+<div id="noStWarn" class="hidden rounded-3xl bg-amber-500/10 border border-amber-500/40 p-5 text-center space-y-2">
+<p class="text-sm font-bold text-amber-200">Primero crea tu tienda</p>
+<button onclick="sTab('sto')" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold">Crear Tienda →</button>
+</div>
+<form id="fProd" onsubmit="mkProd(event)" class="hidden rounded-3xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+<h3 class="font-bold text-base">Publicar Producto Real</h3>
+<select id="pSto" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm"></select>
+<div class="p-3.5 rounded-2xl bg-slate-950 border border-cyan-500/35 space-y-2.5">
+<p class="text-xs font-bold text-cyan-300">Foto del Producto (Storage Real)</p>
+<input id="inCam" type="file" accept="image/*" capture="environment" class="hidden" onchange="pickImg(event)"/>
+<input id="inGal" type="file" accept="image/*" class="hidden" onchange="pickImg(event)"/>
+<div class="grid grid-cols-2 gap-2">
+<button type="button" onclick="inCam.click()" class="py-2 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-200 text-xs font-bold">📷 Cámara</button>
+<button type="button" onclick="inGal.click()" class="py-2 rounded-xl bg-violet-500/20 border border-violet-500/40 text-violet-200 text-xs font-bold">🖼️ Galería</button>
+</div>
+<div id="imgWrap" class="hidden relative rounded-xl overflow-hidden bg-black h-44 border border-slate-700">
+<img id="imgPrev" class="w-full h-full object-contain"/>
+<button type="button" onclick="clrImg()" class="absolute top-2 right-2 px-2 py-1 rounded-lg bg-slate-950/80 text-xs">✕</button>
+</div>
+</div>
+<input id="pName" required placeholder="Nombre del Producto *" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm"/>
+<div class="grid grid-cols-2 gap-3">
+<select id="pCat" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
+<option>Electrónica</option><option>Moda</option><option>Hogar</option><option>Gaming</option><option>Salud</option><option>Accesorios</option>
+</select>
+<input id="pPrice" type="number" min="1000" step="1000" required oninput="pvPrice()" placeholder="Tu Precio Gs. *" class="bg-slate-950 border border-cyan-500/50 rounded-xl px-3.5 py-2.5 text-sm"/>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<input id="pStk" type="number" min="1" value="10" required class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm"/>
+<input id="pBdg" value="Nuevo" placeholder="Etiqueta" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm"/>
+</div>
+<textarea id="pDesc" required rows="3" placeholder="Descripción del producto *" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm"></textarea>
+<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs flex justify-between">
+<span class="text-slate-400">Tu cobro base: <b id="pvBase" class="text-emerald-300">Gs. 0</b></span>
+<span id="pvFin" class="text-cyan-400 font-bold">Cálculo en nube</span>
+</div>
+<button id="bMkPr" class="w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-violet-600 font-bold text-sm">Publicar en la Nube</button>
+</form>
+</div>
+
+<div id="sub-prd" class="hidden space-y-3">
+<h3 class="font-bold text-base">Tus Artículos en Supabase</h3>
+<div id="myPrList" class="space-y-2.5"></div>
+</div>
+</div>
+</section>
+
+<section id="v-account" class="tv hidden max-w-md mx-auto space-y-4">
+<div id="aGuest" class="rounded-3xl bg-slate-900 border border-slate-800 p-6 space-y-4">
+<div class="text-center">
+<p class="text-[10px] font-bold uppercase text-cyan-400">Supabase Auth</p>
+<h2 id="aTitle" class="text-xl font-bold">Iniciar Sesión</h2>
+</div>
+<div class="flex gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
+<button type="button" id="mLog" onclick="setAM('login')" class="flex-1 py-2 rounded-lg font-bold">Entrar</button>
+<button type="button" id="mReg" onclick="setAM('signup')" class="flex-1 py-2 rounded-lg font-bold">Crear Cuenta</button>
+</div>
+<form onsubmit="doAuth(event)" class="space-y-3">
+<input id="aName" placeholder="Nombre Completo *" class="hidden w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm"/>
+<input id="aMail" type="email" required placeholder="Correo Electrónico *" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm"/>
+<input id="aPass" type="password" required minlength="6" placeholder="Contraseña *" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm"/>
+<button id="bAuth" class="w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-bold text-sm">Entrar a NEXUS.PY</button>
+</form>
+<div class="flex items-center gap-3">
+<div class="h-px flex-1 bg-slate-800"></div>
+<span class="text-[11px] text-slate-500 uppercase font-semibold">o continúa con</span>
+<div class="h-px flex-1 bg-slate-800"></div>
+</div>
+<button type="button" id="bGoo" onclick="doGoogleAuth()" class="w-full py-3 px-4 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm flex items-center justify-center gap-2.5 shadow transition active:scale-95 disabled:opacity-60">
+<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+<path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+<path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+<path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/>
+<path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+</svg>
+<span id="bGooTxt">Continuar con Google</span>
+</button>
+</div>
+<div id="aProf" class="hidden rounded-3xl bg-slate-900 border border-slate-800 p-6 space-y-4">
+<div class="flex items-center gap-3">
+<div id="pInit" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500 to-violet-600 flex items-center justify-center font-bold">NX</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-2">
+<b id="pFull" class="truncate"></b>
+<span id="pRole" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase"></span>
+</div>
+<p id="pMail" class="text-xs text-slate-400 truncate"></p>
+</div>
+</div>
+<button id="bGoOwn" onclick="tab('owner')" class="hidden w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-bold text-sm">👑 Abrir Panel del Dueño</button>
+<button onclick="doOut()" class="w-full py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-bold">Cerrar Sesión</button>
+</div>
+</section>
+
+<section id="v-owner" class="tv hidden space-y-4">
+<div class="rounded-3xl bg-gradient-to-r from-slate-900 to-emerald-950/60 border border-emerald-500/45 p-5 flex items-center justify-between gap-2">
+<div>
+<p class="text-[10px] font-bold uppercase text-emerald-400">Super-Admin • role = owner</p>
+<h2 class="text-xl font-bold">Panel del Dueño</h2>
+</div>
+<button onclick="loadOwn()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-bold">↻</button>
+</div>
+<form onsubmit="saveSet(event)" class="rounded-3xl bg-slate-900 border border-emerald-500/35 p-5 space-y-3">
+<div class="flex items-center justify-between">
+<span class="font-bold text-sm">Tu Comisión en el Servidor</span>
+<span id="oPct" class="text-2xl font-bold text-emerald-400">8%</span>
+</div>
+<div class="flex items-center gap-3">
+<input id="oRng" type="range" min="1" max="30" step="0.5" value="8" oninput="syncPct(this.value)" class="flex-1 accent-emerald-400"/>
+<input id="oNum" type="number" min="0" max="50" step="0.5" value="8" oninput="syncPct(this.value)" class="w-20 bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-center font-bold text-sm"/>
+</div>
+<input id="oAli" required placeholder="Alias SIPAP Custodia" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono text-cyan-300"/>
+<label class="flex items-center gap-2 text-xs text-slate-300"><input id="oHid" type="checkbox" class="accent-emerald-400"/> Ocultar % a vendedores</label>
+<button id="bSet" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-bold text-sm">Guardar en Supabase</button>
+</form>
+<div class="rounded-3xl bg-slate-900 border border-slate-800 p-5 space-y-2.5">
+<h3 class="font-bold text-sm">Control de Tiendas</h3>
+<div id="oStList" class="space-y-2"></div>
+</div>
+</section>
+</main>
+
+<div id="pMod" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+<div onclick="pMod.classList.add('hidden')" class="absolute inset-0 bg-slate-950/85 backdrop-blur-sm"></div>
+<div class="relative z-10 w-full max-w-md rounded-3xl bg-slate-900 border border-slate-700 overflow-hidden max-h-[85vh] flex flex-col">
+<button onclick="pMod.classList.add('hidden')" class="absolute top-3 right-3 z-20 px-2.5 py-1 rounded-lg bg-slate-950/80 text-xs">✕</button>
+<div id="pModB" class="overflow-y-auto"></div>
+</div>
+</div>
+
+<nav class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 px-1 py-2">
+<div class="flex justify-around max-w-md mx-auto text-[10px]">
+<button onclick="tab('catalog')" data-m="catalog" class="mb flex flex-col items-center px-3 py-1 rounded-xl font-semibold"><span>🛍️</span><span>Catálogo</span></button>
+<button onclick="tab('stores')" data-m="stores" class="mb flex flex-col items-center px-3 py-1 rounded-xl font-semibold"><span>🏪</span><span>Tiendas</span></button>
+<button onclick="tab('seller')" data-m="seller" class="mb flex flex-col items-center px-3 py-1 rounded-xl font-semibold"><span>➕</span><span>Vender</span></button>
+<button onclick="tab('account')" data-m="account" class="mb flex flex-col items-center px-3 py-1 rounded-xl font-semibold"><span>👤</span><span>Cuenta</span></button>
+<button id="mOwnBtn" onclick="tab('owner')" data-m="owner" class="hidden mb flex flex-col items-center px-3 py-1 rounded-xl font-bold text-emerald-400"><span>👑</span><span>Dueño</span></button>
+</div>
+</nav>
+
+<div id="toasts" class="fixed top-20 right-3 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+<script>
+const URL_SB='https://nizkmbbxtpaexuzcoafo.supabase.co';
+const KEY_SB='sb_publishable_CwRr1U1_kPBrtOBogL6HUA_kJgSq3w6';
+const CATS=['Todos','Electrónica','Moda','Hogar','Gaming','Salud','Accesorios'];
+let db=null;
+const S={tab:'catalog',am:'login',user:null,prof:null,set:null,cat:[],sto:[],ownSto:[],fCat:'Todos',fSto:null,blob:null};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gs=n=>'Gs. '+Math.round(Number(n)||0).toLocaleString('es-PY');
+
+function toast(m,t='info'){
+  const d=document.createElement('div');
+  const c={success:'bg-emerald-950 border-emerald-500 text-emerald-100',error:'bg-rose-950 border-rose-500 text-rose-100',info:'bg-slate-900 border-cyan-500 text-cyan-100'};
+  d.className='px-4 py-2.5 rounded-xl border shadow-xl text-xs font-medium '+(c[t]||c.info);
+  d.textContent=m;$('toasts').appendChild(d);setTimeout(()=>d.remove(),3200);
+}
+function cStat(ok,t){$('cDot').className='w-2 h-2 rounded-full '+(ok?'bg-emerald-400':'bg-rose-500');$('cTxt').textContent=t;}
+
+function tab(k){
+  if(k==='owner'&&S.prof?.role!=='owner')return toast('Solo Dueño','error');
+  S.tab=k;
+  document.querySelectorAll('.tv').forEach(e=>e.classList.add('hidden'));
+  $('v-'+k).classList.remove('hidden');
+  document.querySelectorAll('.nb').forEach(b=>{
+    const a=b.dataset.n===k,o=b.dataset.n==='owner';
+    b.className=(o&&S.prof?.role!=='owner'?'hidden ':'')+'nb px-3 py-1.5 rounded-lg font-semibold '+(a?(o?'bg-emerald-500 text-slate-950':'bg-cyan-500 text-slate-950'):(o?'text-emerald-300':'text-slate-300'));
+  });
+  document.querySelectorAll('.mb').forEach(b=>{
+    const a=b.dataset.m===k,o=b.dataset.m==='owner';
+    b.className=(o&&S.prof?.role!=='owner'?'hidden ':'')+'mb flex flex-col items-center px-3 py-1 rounded-xl font-semibold '+(a?(o?'bg-emerald-500/20 text-emerald-300':'bg-cyan-500/20 text-cyan-300'):(o?'text-emerald-400':'text-slate-400'));
+  });
+  if(k==='seller')drawSel();
+  if(k==='owner')loadOwn();
+  window.scrollTo(0,0);
+}
+function sTab(k){
+  ['pub','sto','prd'].forEach(x=>$('sub-'+x).classList.toggle('hidden',x!==k));
+  const on='flex-1 py-2 rounded-xl font-bold bg-gradient-to-r from-violet-500 to-cyan-500 text-white';
+  const off='flex-1 py-2 rounded-xl font-bold text-slate-400';
+  $('sbPub').className=k==='pub'?on:off;$('sbSto').className=k==='sto'?on:off;$('sbPrd').className=k==='prd'?on:off;
+  if(k==='prd')loadMyPr();
+}
+function setAM(m){
+  S.am=m;const r=m==='signup';
+  $('aTitle').textContent=r?'Crear Cuenta':'Iniciar Sesión';
+  $('bAuth').textContent=r?'Registrarme':'Entrar a NEXUS.PY';
+  $('aName').classList.toggle('hidden',!r);$('aName').required=r;
+  $('mLog').className='flex-1 py-2 rounded-lg font-bold '+(!r?'bg-cyan-500 text-slate-950':'text-slate-400');
+  $('mReg').className='flex-1 py-2 rounded-lg font-bold '+(r?'bg-violet-500 text-white':'text-slate-400');
+}
+async function doAuth(e){
+  e.preventDefault();if(!db)return toast('Sin conexión','error');
+  $('bAuth').disabled=true;
+  try{
+    const email=$('aMail').value.trim(),password=$('aPass').value;
+    const res=S.am==='signup'
+      ?await db.auth.signUp({email,password,options:{data:{full_name:$('aName').value.trim()||email.split('@')[0]}}})
+      :await db.auth.signInWithPassword({email,password});
+    if(res.error)throw res.error;
+    toast(S.am==='signup'?'Cuenta creada':'¡Sesión iniciada!','success');
+    await syncSess();await loadAll(false);
+  }catch(err){toast(err.message||'Error de acceso','error');}
+  $('bAuth').disabled=false;
+}
+async function doGoogleAuth(){
+  if(!db)return toast('Sin conexión con Supabase','error');
+  const btn=$('bGoo'),txt=$('bGooTxt');
+  btn.disabled=true;txt.textContent='Conectando con Google...';
+  try{
+    // Redirige de vuelta exactamente a la URL actual de NEXUS.PY
+    const redirectTo=window.location.origin+window.location.pathname;
+    const {error}=await db.auth.signInWithOAuth({
+      provider:'google',
+      options:{redirectTo,queryParams:{access_type:'offline',prompt:'select_account'}}
+    });
+    if(error)throw error;
+  }catch(err){
+    const msg=String(err?.message||'');
+    if(msg.toLowerCase().includes('provider')||msg.toLowerCase().includes('enabled')){
+      toast('Activa Google en Supabase (Auth → Providers → Google)','error');
+    }else{
+      toast(msg||'Error al conectar con Google','error');
+    }
+    btn.disabled=false;txt.textContent='Continuar con Google';
+  }
+}
+async function doOut(){
+  await db.auth.signOut();S.user=S.prof=S.set=null;S.ownSto=[];drawAuth();tab('catalog');toast('Sesión cerrada');
+}
+async function syncSess(){
+  if(!db)return;
+  const {data:{session}}=await db.auth.getSession();
+  S.user=session?.user||null;
+  if(S.user){
+    const {data}=await db.from('profiles').select('*').eq('id',S.user.id).maybeSingle();
+    const metaName=S.user.user_metadata?.full_name||S.user.user_metadata?.name||S.user.email.split('@')[0];
+    S.prof=data||{id:S.user.id,full_name:metaName,role:'buyer'};
+    if(S.prof.role==='owner'){
+      const r=await db.from('platform_settings').select('*').eq('id',1).maybeSingle();
+      S.set=r.data||null;
+    }else S.set=null;
+  }else{S.prof=S.set=null;}
+  drawAuth();
+}
+function drawAuth(){
+  const on=!!S.user,ow=S.prof?.role==='owner';
+  $('aGuest').classList.toggle('hidden',on);$('aProf').classList.toggle('hidden',!on);
+  $('dOwnBtn').classList.toggle('hidden',!ow);$('mOwnBtn').classList.toggle('hidden',!ow);$('bGoOwn').classList.toggle('hidden',!ow);
+  if(on){
+    const n=S.prof?.full_name||S.user.email.split('@')[0];
+    $('uDot').className='w-2 h-2 rounded-full '+(ow?'bg-emerald-400':'bg-cyan-400');
+    $('uLbl').textContent=ow?'Dueño':n;
+    $('pInit').textContent=n.slice(0,2).toUpperCase();$('pFull').textContent=n;$('pMail').textContent=S.user.email;
+    $('pRole').textContent=S.prof?.role||'buyer';
+    $('pRole').className='px-2 py-0.5 rounded-full text-[10px] font-bold uppercase '+(ow?'bg-emerald-500/20 text-emerald-300':'bg-cyan-500/20 text-cyan-300');
+  }else{$('uDot').className='w-2 h-2 rounded-full bg-slate-500';$('uLbl').textContent='Ingresar';}
+  drawSel();pvPrice();
+}
+async function loadAll(n){
+  if(!db)return;
+  try{
+    const [c,s]=await Promise.all([
+      db.from('public_catalog').select('*').order('created_at',{ascending:false}),
+      db.from('stores').select('*').order('created_at',{ascending:false})
+    ]);
+    if(c.error)throw c.error;if(s.error)throw s.error;
+    S.cat=c.data||[];S.sto=s.data||[];
+    S.ownSto=S.user?S.sto.filter(x=>x.owner_id===S.user.id):[];
+    cStat(true,'Conectado • '+S.cat.length+' prod.');
+    drawChips();drawCat();drawSto();drawSel();
+    if(n)toast('Sincronizado con Supabase','success');
+  }catch(err){cStat(false,'Error de red');toast(err.message||'Error cargando datos','error');}
+}
+function drawChips(){
+  $('catBar').innerHTML=CATS.map(c=>`<button onclick="S.fCat='${c}';drawChips();drawCat()" class="px-3.5 py-1.5 rounded-xl text-xs whitespace-nowrap font-semibold ${S.fCat===c?'bg-cyan-500 text-slate-950 font-bold':'bg-slate-900 border border-slate-800 text-slate-300'}">${c}</button>`).join('');
+}
+function setSto(id,name){S.fSto=id;$('sfBar').classList.remove('hidden');$('sfTxt').textContent='Tienda: '+name;tab('catalog');drawCat();}
+function clrStore(){S.fSto=null;$('sfBar').classList.add('hidden');drawCat();}
+function drawCat(){
+  const q=($('qIn').value||'').toLowerCase().trim();
+  const list=S.cat.filter(p=>(S.fCat==='Todos'||p.category===S.fCat)&&(!S.fSto||p.store_id===S.fSto)&&(!q||(p.name+' '+p.store_name+' '+p.description).toLowerCase().includes(q)));
+  $('catEmpty').classList.toggle('hidden',list.length>0);
+  $('catGrid').innerHTML=list.map(p=>{
+    const img=p.image_url||`https://placehold.co/500x360/0f172a/38bdf8?text=${encodeURIComponent((p.name||'NEXUS').slice(0,14))}`;
+    return `<article onclick="openP('${p.id}')" class="cursor-pointer rounded-3xl bg-slate-900 border border-slate-800 overflow-hidden flex flex-col justify-between">
+      <div><div class="relative h-48 bg-slate-950"><img src="${esc(img)}" class="w-full h-full object-cover"/><span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-slate-950/80 text-cyan-300 text-[10px] font-bold">${esc(p.badge||'Nuevo')}</span></div>
+      <div class="p-4 space-y-1"><p class="text-[11px] text-violet-300 font-semibold truncate">${esc(p.store_name)} • ${esc(p.store_city)}</p><h3 class="font-bold text-sm line-clamp-2">${esc(p.name)}</h3><p class="text-xs text-slate-400 line-clamp-2">${esc(p.description)}</p></div></div>
+      <div class="px-4 pb-4 pt-2 border-t border-slate-800 flex items-center justify-between"><b class="text-cyan-400 text-base">${gs(p.final_price_gs)}</b><span class="text-[11px] text-slate-400">Stock: ${p.stock}</span></div>
+    </article>`;
+  }).join('');
+}
+function openP(id){
+  const p=S.cat.find(x=>x.id===id);if(!p)return;
+  const img=p.image_url||`https://placehold.co/500x360/0f172a/38bdf8?text=${encodeURIComponent(p.name.slice(0,14))}`;
+  $('pModB').innerHTML=`<div class="h-60 bg-slate-950"><img src="${esc(img)}" class="w-full h-full object-contain"/></div>
+  <div class="p-5 space-y-3"><span class="px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 text-xs">${esc(p.store_name)} (${esc(p.store_city)})</span>
+  <h2 class="text-xl font-bold">${esc(p.name)}</h2><p class="text-sm text-slate-300">${esc(p.description)}</p>
+  <div class="pt-3 border-t border-slate-800 flex items-center justify-between"><b class="text-2xl text-cyan-400">${gs(p.final_price_gs)}</b><span class="text-xs text-emerald-300 font-bold">Stock: ${p.stock}</span></div></div>`;
+  $('pMod').classList.remove('hidden');
+}
+function drawSto(){
+  const a=S.sto.filter(s=>s.is_active!==false);
+  $('stEmpty').classList.toggle('hidden',a.length>0);
+  $('stGrid').innerHTML=a.map(s=>`<div onclick="setSto('${s.id}','${esc(s.name).replace(/'/g,"\\'")}')" class="cursor-pointer rounded-3xl bg-slate-900 border border-slate-800 p-4 space-y-2">
+    <div class="flex justify-between items-start"><div><h3 class="font-bold text-sm">${esc(s.name)} ${s.is_verified?'✓':''}</h3><p class="text-xs text-slate-400">${esc(s.city)} • ${esc(s.specialty)}</p></div><span class="text-xs text-cyan-300 font-bold">${S.cat.filter(p=>p.store_id===s.id).length} prod.</span></div>
+    <p class="text-xs text-slate-300 line-clamp-2">${esc(s.description||'')}</p>
+    <p class="text-[11px] text-slate-400 pt-2 border-t border-slate-800">WhatsApp: ${esc(s.whatsapp)}</p>
+  </div>`).join('');
+}
+function drawSel(){
+  const on=!!S.user;$('selLock').classList.toggle('hidden',on);$('selApp').classList.toggle('hidden',!on);if(!on)return;
+  const h=S.ownSto.length>0;$('noStWarn').classList.toggle('hidden',h);$('fProd').classList.toggle('hidden',!h);
+  $('pSto').innerHTML=S.ownSto.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  $('myStList').innerHTML=S.ownSto.map(s=>`<div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 flex justify-between text-xs"><div><b>${esc(s.name)}</b><p class="text-slate-400">${esc(s.payout_alias_sipap)}</p></div><span class="${s.is_active?'text-emerald-300':'text-amber-300'} font-bold">${s.is_active?'Activa':'Pausada'}</span></div>`).join('');
+}
+async function mkStore(e){
+  e.preventDefault();$('bMkSt').disabled=true;
+  try{
+    const {error}=await db.from('stores').insert([{owner_id:S.user.id,name:$('sName').value.trim(),city:$('sCity').value.trim(),specialty:$('sSpec').value,whatsapp:$('sWsp').value.trim(),payout_alias_sipap:$('sAlias').value.trim(),description:$('sDesc').value.trim(),is_active:true}]);
+    if(error)throw error;$('fStore').reset();await loadAll(false);sTab('pub');toast('¡Tienda creada en Supabase!','success');
+  }catch(err){toast(err.message,'error');}$('bMkSt').disabled=false;
+}
+function pickImg(e){
+  const f=e.target.files?.[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    const im=new Image();
+    im.onload=()=>{
+      let w=im.width,h=im.height,m=900;
+      if(w>m||h>m){if(w>h){h=Math.round(h*m/w);w=m;}else{w=Math.round(w*m/h);h=m;}}
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);
+      $('imgPrev').src=cv.toDataURL('image/jpeg',0.8);$('imgWrap').classList.remove('hidden');
+      cv.toBlob(b=>S.blob=b,'image/jpeg',0.8);toast('Foto lista para subir','success');
+    };im.src=ev.target.result;
+  };r.readAsDataURL(f);e.target.value='';
+}
+function clrImg(){S.blob=null;$('imgWrap').classList.add('hidden');}
+function pvPrice(){
+  const v=Math.max(0,Math.round(Number($('pPrice')?.value)||0));
+  $('pvBase').textContent=gs(v);
+  $('pvFin').textContent=S.set?gs(v*(1+S.set.commission_rate/100))+' (+'+S.set.commission_rate+'%)':'Cálculo en nube';
+}
+async function mkProd(e){
+  e.preventDefault();$('bMkPr').disabled=true;
+  try{
+    let url=null;
+    if(S.blob){
+      const path=`${S.user.id}/${Date.now()}.jpg`;
+      const up=await db.storage.from('product-images').upload(path,S.blob,{contentType:'image/jpeg'});
+      if(up.error)throw up.error;
+      url=db.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+    }
+    const {error}=await db.from('products').insert([{store_id:$('pSto').value,name:$('pName').value.trim(),category:$('pCat').value,base_price_gs:Math.round(Number($('pPrice').value)||0),stock:parseInt($('pStk').value,10)||1,badge:$('pBdg').value.trim()||'Nuevo',description:$('pDesc').value.trim(),image_url:url,is_active:true}]);
+    if(error)throw error;$('fProd').reset();clrImg();pvPrice();await loadAll(false);tab('catalog');toast('¡Producto publicado en vivo!','success');
+  }catch(err){toast(err.message,'error');}$('bMkPr').disabled=false;
+}
+async function loadMyPr(){
+  if(!S.ownSto.length){$('myPrList').innerHTML='<p class="text-xs text-slate-400">Sin artículos.</p>';return;}
+  const {data}=await db.from('products').select('*').in('store_id',S.ownSto.map(s=>s.id)).order('created_at',{ascending:false});
+  $('myPrList').innerHTML=(data||[]).map(p=>`<div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 flex justify-between items-center text-xs"><div><b>${esc(p.name)}</b><p class="text-slate-400">Base: ${gs(p.base_price_gs)} • Stock: ${p.stock}</p></div><button onclick="delPr('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Borrar</button></div>`).join('')||'<p class="text-xs text-slate-400">Sin artículos.</p>';
+}
+async function delPr(id){await db.from('products').delete().eq('id',id);await loadAll(false);loadMyPr();toast('Eliminado');}
+function syncPct(v){const n=Math.max(0,Math.min(50,parseFloat(v)||0));$('oRng').value=Math.min(30,n);$('oNum').value=n;$('oPct').textContent=n+'%';}
+async function loadOwn(){
+  if(S.prof?.role!=='owner')return;
+  const [st,ss]=await Promise.all([db.from('platform_settings').select('*').eq('id',1).single(),db.from('stores').select('*').order('created_at',{ascending:false})]);
+  if(st.data){S.set=st.data;syncPct(st.data.commission_rate);$('oAli').value=st.data.escrow_alias_sipap||'';$('oHid').checked=!!st.data.hide_commission_from_sellers;}
+  $('oStList').innerHTML=(ss.data||[]).map(s=>`<div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 flex flex-wrap justify-between items-center gap-2 text-xs"><div><b>${esc(s.name)}</b> <span class="text-slate-400">(${esc(s.city)})</span><p class="text-cyan-300 font-mono">${esc(s.payout_alias_sipap)}</p></div><div class="flex gap-1.5"><button onclick="ownUpd('${s.id}','is_verified',${!s.is_verified})" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-200 font-bold">${s.is_verified?'Quitar ✓':'Verificar'}</button><button onclick="ownUpd('${s.id}','is_active',${!s.is_active})" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-200 font-bold">${s.is_active?'Pausar':'Activar'}</button></div></div>`).join('')||'<p class="text-xs text-slate-400">Sin tiendas.</p>';
+}
+async function saveSet(e){
+  e.preventDefault();$('bSet').disabled=true;
+  const r=parseFloat($('oNum').value);
+  const {error}=await db.from('platform_settings').update({commission_rate:r,escrow_alias_sipap:$('oAli').value.trim(),hide_commission_from_sellers:$('oHid').checked,updated_at:new Date().toISOString()}).eq('id',1);
+  if(error)toast(error.message,'error');else{S.set={...S.set,commission_rate:r};await loadAll(false);toast('Comisión actualizada a '+r+'%','success');}
+  $('bSet').disabled=false;
+}
+async function ownUpd(id,f,v){await db.from('stores').update({[f]:v}).eq('id',id);await loadAll(false);await loadOwn();toast('Tienda actualizada','success');}
+
+async function init(){
+  setAM('login');tab('catalog');sTab('pub');drawChips();
+  if(window.supabase){
+    db=window.supabase.createClient(URL_SB,KEY_SB);
+    // Mostrar error claro si Google devolvió un aviso al volver
+    const uErr=new URLSearchParams(window.location.search).get('error_description')||new URLSearchParams(window.location.hash.replace(/^#/,'')).get('error_description');
+    if(uErr)toast('Google Auth: '+decodeURIComponent(uErr.replace(/\+/g,' ')),'error');
+    // Completar la sesión automáticamente al regresar desde Google
+    db.auth.onAuthStateChange(async(ev)=>{
+      if(ev==='SIGNED_IN'){
+        await syncSess();await loadAll(false);
+        if(window.location.hash.includes('access_token')){
+          window.history.replaceState(null,'',window.location.pathname);
+        }
+      }
+    });
+    await syncSess();await loadAll(false);
+  }
+  else cStat(false,'Error librería');
+}
+window.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
+<!-- FIN_NEXUS_PY -->
